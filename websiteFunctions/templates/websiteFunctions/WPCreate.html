@@ -1,6 +1,6 @@
 {% extends "baseTemplate/index.html" %}
 {% load static %}
-{% block module_scripts %}<script defer src="{% static 'websiteFunctions/websiteFunctions.js' %}?v={{ CP_VERSION }}-20260909"></script>{% endblock %}
+{% block module_scripts %}<script defer src="{% static 'websiteFunctions/websiteFunctions.js' %}?v={{ CP_VERSION }}-community-1"></script>{% endblock %}
 {% load i18n %}
 {% load static %}
 {% block title %}{% trans "Deploy WordPress - CyberPanel" %}{% endblock %}
@@ -615,7 +615,7 @@
                         <!-- Package & Owner -->
                         <div class="form-group">
                             <label class="form-label">{% trans "Package" %}</label>
-                            <select ng-model="packageForWebsite" class="form-control">
+                            <select name="package" ng-model="packageForWebsite" class="form-control" required>
                                 <option value="">-- {% trans "Select a package" %} --</option>
                                 {% for items in packageList %}
                                     <option>{{ items }}</option>
@@ -625,7 +625,7 @@
 
                         <div class="form-group">
                             <label class="form-label">{% trans "Owner" %}</label>
-                            <select ng-model="websiteOwner" class="form-control">
+                            <select name="owner" ng-model="websiteOwner" class="form-control" required>
                                 <option value="">-- {% trans "Select owner" %} --</option>
                                 {% for items in owernList %}
                                     <option>{{ items }}</option>
@@ -682,7 +682,7 @@
                         
                         <div class="form-group">
                             <label class="form-label">{% trans "WordPress Version" %}</label>
-                            <select ng-model="WPVersions" class="form-control">
+                            <select name="wpVersion" ng-model="WPVersions" ng-init="WPVersions='{{ WPVersions.0 }}'" class="form-control" required>
                                 {% for wp in WPVersions %}
                                     <option>{{ wp }}</option>
                                 {% endfor %}
@@ -691,7 +691,7 @@
 
                         <div class="form-group">
                             <label class="form-label">{% trans "Plugin/Theme Bundle" %}</label>
-                            <select ng-model="pluginbucket" class="form-control">
+                            <select ng-model="pluginbucket" ng-init="pluginbucket='-1'" class="form-control">
                                 <option value="-1" selected>-- {% trans "None (Clean Installation)" %} --</option>
                                 {% for wp in Plugins %}
                                     <option value="{{ wp.id }}">{{ wp.Name }}</option>
@@ -799,8 +799,9 @@
 
                     <div class="progress">
                         <div id="installProgress" class="progress-bar" role="progressbar" 
-                             aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width:0%">
-                            <span>0%</span>
+                             aria-valuenow="{$ installPercentage $}" aria-valuemin="0" aria-valuemax="100"
+                             ng-style="{width: installPercentage + '%'}" style="width:0%">
+                            <span ng-bind="installPercentage + '%'">0%</span>
                         </div>
                     </div>
 

@@ -1307,6 +1307,10 @@
                         <i class="fas fa-folder"></i>
                         {% trans "File Manager" %}
                     </a>
+                    <a href="{% url 'wordpressInstall' domain %}" class="hero-btn">
+                        <i class="fab fa-wordpress"></i>
+                        {% trans "Install WordPress" %}
+                    </a>
                 </div>
             </div>
         </div>
@@ -1390,7 +1394,7 @@
             <a class="cp-tab" data-wtab="config"><i class="fas fa-sliders"></i> {% trans "Config" %}</a>
             <a class="cp-tab" data-wtab="ssl"><i class="fas fa-lock"></i> {% trans "SSL" %}</a>
             <a class="cp-tab" data-wtab="files"><i class="fas fa-folder-open"></i> {% trans "Files" %}</a>
-            <a class="cp-tab" data-wtab="apps"><i class="fas fa-cubes"></i> {% trans "Apps" %}</a>
+            <a class="cp-tab" data-wtab="apps"><i class="fas fa-cubes"></i> {% trans "Apps & Deploy" %}</a>
         </div>
 
         <!-- Modern Resource Cards Grid -->
@@ -2442,7 +2446,7 @@
             
             <div class="app-grid">
                 <!-- WordPress Card -->
-                <a href="{$ wordPressInstallURL $}" class="app-card wordpress">
+                <a href="{% url 'wordpressInstall' domain %}" class="app-card wordpress">
                     <div class="quick-badge">1-Click</div>
                     <div class="app-icon-wrapper">
                         <img src="{% static 'images/icons/wordpress.png' %}" alt="WordPress" class="app-icon">
@@ -2495,7 +2499,7 @@
                 </a>
                 
                 <!-- PrestaShop Card -->
-                <a href="{$ installPrestaURL $}" class="app-card prestashop">
+                <a href="{% url 'installPrestaShop' domain %}" class="app-card prestashop">
                     <div class="quick-badge">E-Commerce</div>
                     <div class="app-icon-wrapper">
                         <img src="{% static 'images/icons/prestashop.png' %}" alt="PrestaShop" class="app-icon">
@@ -2514,7 +2518,7 @@
                 </a>
                 
                 <!-- Mautic Card -->
-                <a href="{$ installMauticURL $}" class="app-card mautic">
+                <a href="{% url 'installMautic' domain %}" class="app-card mautic">
                     <div class="app-icon-wrapper">
                         <img src="{% static 'baseTemplate/images/icons/mautic.png' %}" alt="Mautic" class="app-icon">
                     </div>

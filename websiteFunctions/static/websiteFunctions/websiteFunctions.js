@@ -292,6 +292,7 @@ app.controller('createWordpress', function ($scope, $http, $timeout, $compile, $
     $scope.success = true;
     $scope.couldNotConnect = true;
     $scope.goBackDisable = true;
+    $scope.installPercentage = 0;
 
     // Password generation function
     $scope.randomPassword = function(length) {
@@ -303,12 +304,26 @@ app.controller('createWordpress', function ($scope, $http, $timeout, $compile, $
         return password;
     };
 
-    // Initialize showPassword
+    // Initialize deployment defaults so required JSON fields are always sent.
     $scope.showPassword = false;
+    $scope.autoupdates = 'Minor and Security Updates';
+    $scope.pluginupdates = 'Enabled';
+    $scope.themeupdates = 'Enabled';
+    $scope.pluginbucket = '-1';
 
     var statusFile;
 
     $scope.createWordPresssite = function () {
+
+        if ($scope.websiteCreationForm && $scope.websiteCreationForm.$invalid) {
+            $scope.websiteCreationForm.$setSubmitted();
+            new PNotify({
+                title: 'Missing information',
+                text: 'Complete all required fields before deploying WordPress.',
+                type: 'error'
+            });
+            return;
+        }
 
         $scope.webSiteCreationLoading = false;
         $scope.installationDetailsForm = true;
@@ -354,23 +369,9 @@ app.controller('createWordpress', function ($scope, $http, $timeout, $compile, $
         var pluginupdates = $scope.pluginupdates;
         var themeupdates = $scope.themeupdates;
 
-        if (domain_check == 0) {
-
-            var path = "";
-
-        }
-        if (domain_check = 1) {
-
-            var path = $scope.installPath;
-
-        }
-
-
-        var home = "1";
-
-        if (typeof path != 'undefined') {
-            home = "0";
-        }
+        var path = typeof $scope.installPath === 'string' ? $scope.installPath.trim() : '';
+        path = path.replace(/^\/+|\/+$/g, '');
+        var home = path ? "0" : "1";
 
         //alert(domainNameCreate);
         var data = {
@@ -434,6 +435,7 @@ app.controller('createWordpress', function ($scope, $http, $timeout, $compile, $
         $scope.success = true;
         $scope.couldNotConnect = true;
         $scope.goBackDisable = true;
+        $scope.installPercentage = 0;
         $("#installProgress").css("width", "0%");
     };
 
@@ -3659,6 +3661,7 @@ app.controller('createWordpress', function ($scope, $http, $timeout, $compile, $
     $scope.success = true;
     $scope.couldNotConnect = true;
     $scope.goBackDisable = true;
+    $scope.installPercentage = 0;
 
     // Password generation function
     $scope.randomPassword = function(length) {
@@ -3670,12 +3673,26 @@ app.controller('createWordpress', function ($scope, $http, $timeout, $compile, $
         return password;
     };
 
-    // Initialize showPassword
+    // Initialize deployment defaults so required JSON fields are always sent.
     $scope.showPassword = false;
+    $scope.autoupdates = 'Minor and Security Updates';
+    $scope.pluginupdates = 'Enabled';
+    $scope.themeupdates = 'Enabled';
+    $scope.pluginbucket = '-1';
 
     var statusFile;
 
     $scope.createWordPresssite = function () {
+
+        if ($scope.websiteCreationForm && $scope.websiteCreationForm.$invalid) {
+            $scope.websiteCreationForm.$setSubmitted();
+            new PNotify({
+                title: 'Missing information',
+                text: 'Complete all required fields before deploying WordPress.',
+                type: 'error'
+            });
+            return;
+        }
 
         $scope.webSiteCreationLoading = false;
         $scope.installationDetailsForm = true;
@@ -3721,23 +3738,9 @@ app.controller('createWordpress', function ($scope, $http, $timeout, $compile, $
         var pluginupdates = $scope.pluginupdates;
         var themeupdates = $scope.themeupdates;
 
-        if (domain_check == 0) {
-
-            var path = "";
-
-        }
-        if (domain_check = 1) {
-
-            var path = $scope.installPath;
-
-        }
-
-
-        var home = "1";
-
-        if (typeof path != 'undefined') {
-            home = "0";
-        }
+        var path = typeof $scope.installPath === 'string' ? $scope.installPath.trim() : '';
+        path = path.replace(/^\/+|\/+$/g, '');
+        var home = path ? "0" : "1";
 
         //alert(domainNameCreate);
         var data = {
@@ -3801,6 +3804,7 @@ app.controller('createWordpress', function ($scope, $http, $timeout, $compile, $
         $scope.success = true;
         $scope.couldNotConnect = true;
         $scope.goBackDisable = true;
+        $scope.installPercentage = 0;
         $("#installProgress").css("width", "0%");
     };
 
@@ -7449,6 +7453,7 @@ app.controller('createWordpress', function ($scope, $http, $timeout, $compile, $
     $scope.success = true;
     $scope.couldNotConnect = true;
     $scope.goBackDisable = true;
+    $scope.installPercentage = 0;
 
     // Password generation function
     $scope.randomPassword = function(length) {
@@ -7460,12 +7465,26 @@ app.controller('createWordpress', function ($scope, $http, $timeout, $compile, $
         return password;
     };
 
-    // Initialize showPassword
+    // Initialize deployment defaults so required JSON fields are always sent.
     $scope.showPassword = false;
+    $scope.autoupdates = 'Minor and Security Updates';
+    $scope.pluginupdates = 'Enabled';
+    $scope.themeupdates = 'Enabled';
+    $scope.pluginbucket = '-1';
 
     var statusFile;
 
     $scope.createWordPresssite = function () {
+
+        if ($scope.websiteCreationForm && $scope.websiteCreationForm.$invalid) {
+            $scope.websiteCreationForm.$setSubmitted();
+            new PNotify({
+                title: 'Missing information',
+                text: 'Complete all required fields before deploying WordPress.',
+                type: 'error'
+            });
+            return;
+        }
 
         $scope.webSiteCreationLoading = false;
         $scope.installationDetailsForm = true;
@@ -7511,23 +7530,9 @@ app.controller('createWordpress', function ($scope, $http, $timeout, $compile, $
         var pluginupdates = $scope.pluginupdates;
         var themeupdates = $scope.themeupdates;
 
-        if (domain_check == 0) {
-
-            var path = "";
-
-        }
-        if (domain_check = 1) {
-
-            var path = $scope.installPath;
-
-        }
-
-
-        var home = "1";
-
-        if (typeof path != 'undefined') {
-            home = "0";
-        }
+        var path = typeof $scope.installPath === 'string' ? $scope.installPath.trim() : '';
+        path = path.replace(/^\/+|\/+$/g, '');
+        var home = path ? "0" : "1";
 
         //alert(domainNameCreate);
         var data = {
@@ -7591,6 +7596,7 @@ app.controller('createWordpress', function ($scope, $http, $timeout, $compile, $
         $scope.success = true;
         $scope.couldNotConnect = true;
         $scope.goBackDisable = true;
+        $scope.installPercentage = 0;
         $("#installProgress").css("width", "0%");
     };
 
@@ -11060,12 +11066,12 @@ app.controller('websitePages', function ($scope, $http, $timeout, $window) {
     };
 
     $scope.fileManagerURL = "/filemanager/" + $("#domainNamePage").text();
-    $scope.wordPressInstallURL = $("#domainNamePage").text() + "/wordpressInstall";
-    $scope.joomlaInstallURL = $("#domainNamePage").text() + "/joomlaInstall";
-    $scope.setupGit = $("#domainNamePage").text() + "/setupGit";
-    $scope.installPrestaURL = $("#domainNamePage").text() + "/installPrestaShop";
-    $scope.installMagentoURL = $("#domainNamePage").text() + "/installMagento";
-    $scope.installMauticURL = $("#domainNamePage").text() + "/installMautic";
+    $scope.wordPressInstallURL = "/websites/" + $("#domainNamePage").text().trim() + "/wordpressInstall";
+    $scope.joomlaInstallURL = "/websites/" + $("#domainNamePage").text().trim() + "/joomlaInstall";
+    $scope.setupGit = "/websites/" + $("#domainNamePage").text().trim() + "/setupGit";
+    $scope.installPrestaURL = "/websites/" + $("#domainNamePage").text().trim() + "/installPrestaShop";
+    $scope.installMagentoURL = "/websites/" + $("#domainNamePage").text().trim() + "/installMagento";
+    $scope.installMauticURL = "/websites/" + $("#domainNamePage").text().trim() + "/installMautic";
     $scope.domainAliasURL = "/websites/" + $("#domainNamePage").text() + "/domainAlias";
     $scope.previewUrl = "/preview/" + $("#domainNamePage").text() + "/";
 
@@ -14576,6 +14582,7 @@ app.controller('installWordPressCTRL', function ($scope, $http, $timeout) {
     $scope.couldNotConnect = true;
     $scope.wpInstallLoading = true;
     $scope.goBackDisable = true;
+    $scope.installPercentage = 0;
 
     var statusFile;
     var domain = $("#domainNamePage").text();
@@ -14590,10 +14597,25 @@ app.controller('installWordPressCTRL', function ($scope, $http, $timeout) {
         $scope.couldNotConnect = true;
         $scope.wpInstallLoading = true;
         $scope.goBackDisable = true;
+        $scope.installPercentage = 0;
         $("#installProgress").css("width", "0%");
     };
 
     $scope.installWordPress = function () {
+
+        if ($scope.websiteCreationForm && $scope.websiteCreationForm.$invalid) {
+            $scope.websiteCreationForm.$setSubmitted();
+            $scope.installationDetailsForm = false;
+            $scope.installationProgress = true;
+            $scope.wpInstallLoading = true;
+            $scope.goBackDisable = false;
+            new PNotify({
+                title: 'Missing information',
+                text: 'Complete all required fields before installing WordPress.',
+                type: 'error'
+            });
+            return;
+        }
 
         $scope.installationDetailsForm = true;
         $scope.installationProgress = false;
@@ -14604,14 +14626,15 @@ app.controller('installWordPressCTRL', function ($scope, $http, $timeout) {
         $scope.goBackDisable = true;
         $scope.currentStatus = "Starting installation..";
 
-        path = $scope.installPath;
+        path = typeof $scope.installPath === 'string' ? $scope.installPath.trim() : '';
+        path = path.replace(/^\/+|\/+$/g, '');
 
 
         url = "/websites/installWordpress";
 
         var home = "1";
 
-        if (typeof path !== 'undefined') {
+        if (path) {
             home = "0";
         }
 
@@ -14658,7 +14681,16 @@ app.controller('installWordPressCTRL', function ($scope, $http, $timeout) {
         }
 
         function cantLoadInitialDatas(response) {
-
+            $scope.installationDetailsForm = false;
+            $scope.installationProgress = true;
+            $scope.installationFailed = false;
+            $scope.installationSuccessfull = true;
+            $scope.couldNotConnect = false;
+            $scope.wpInstallLoading = true;
+            $scope.goBackDisable = false;
+            $scope.errorMessage = response && response.data && response.data.error_message
+                ? response.data.error_message
+                : 'Could not connect to the server. Refresh the page and try again.';
 
         }
 
@@ -14698,7 +14730,7 @@ app.controller('installWordPressCTRL', function ($scope, $http, $timeout) {
                     $scope.wpInstallLoading = true;
                     $scope.goBackDisable = false;
 
-                    if (typeof path !== 'undefined') {
+                    if (path) {
                         $scope.installationURL = "http://" + domain + "/" + path;
                     } else {
                         $scope.installationURL = domain;
