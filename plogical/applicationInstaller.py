@@ -2143,13 +2143,32 @@ class ApplicationInstaller(multi.Thread):
             from websiteFunctions.website import WebsiteManager
             import json
             tempStatusPath = self.data['tempStatusPath']
+            currentTemp = self.extraArgs['tempStatusPath']
             statusFile = open(tempStatusPath, 'w')
             statusFile.writelines('Creating Website...,10')
             statusFile.close()
 
-            DataToPass = {}
+            progressState = {'percentage': 10}
 
-            currentTemp = self.extraArgs['tempStatusPath']
+            def updateInstallerProgress(sourceStatus, phase, startPercent, endPercent):
+                lines = str(sourceStatus or '').splitlines()
+                sourceLine = lines[-1].strip() if lines else ''
+                label, separator, percentageText = sourceLine.rpartition(',')
+                try:
+                    sourcePercent = int(percentageText.strip()) if separator else 0
+                except (TypeError, ValueError):
+                    sourcePercent = 0
+                sourcePercent = max(0, min(100, sourcePercent))
+                mappedPercent = startPercent + int(round(
+                    (endPercent - startPercent) * sourcePercent / 100.0
+                ))
+                mappedPercent = max(progressState['percentage'], mappedPercent)
+                progressState['percentage'] = mappedPercent
+                statusLabel = label.strip() if separator and label.strip() else phase
+                with open(currentTemp, 'w') as statusFile:
+                    statusFile.write('%s: %s,%s' % (phase, statusLabel, mappedPercent))
+
+            DataToPass = {}
 
             DataToPass['domainName'] = self.data['domainName']
             DataToPass['adminEmail'] = self.data['adminEmail']
@@ -2190,10 +2209,12 @@ class ApplicationInstaller(multi.Thread):
                 coreResult = ab.submitWebsiteCreation(UserID, DataToPass)
                 coreResult1 = json.loads((coreResult).content)
 
-                if coreResult1['status'] == 0:
-                    statusFile = open(currentTemp, 'w')
-                    statusFile.writelines('Failed to Create Website: error: %s. [404]' % coreResult1['errorMessage'])
-                    statusFile.close()
+                if coreResult1.get('status') != 1:
+                    errorMessage = (coreResult1.get('error_message')
+                                    or coreResult1.get('errorMessage')
+                                    or 'The website could not be created.')
+                    with open(currentTemp, 'w') as statusFile:
+                        statusFile.write('Failed to Create Website: error: %s. [404]' % errorMessage)
                     return 0
 
                 logging.writeToFile("Creating website result....%s" % coreResult1)
@@ -2210,9 +2231,7 @@ class ApplicationInstaller(multi.Thread):
                         statusFile.close()
                         return 0
                     else:
-                        statusFile = open(currentTemp, 'w')
-                        statusFile.writelines('Creating Website....,20')
-                        statusFile.close()
+                        updateInstallerProgress(lastLine, 'Creating Website', 10, 30)
                         time.sleep(2)
 
                 statusFile = open(tempStatusPath, 'w')
@@ -2252,9 +2271,7 @@ class ApplicationInstaller(multi.Thread):
                     statusFile.close()
                     return 0
                 else:
-                    statusFile = open(currentTemp, 'w')
-                    statusFile.writelines('Installing WordPress....,50')
-                    statusFile.close()
+                    updateInstallerProgress(lastLine, 'Installing WordPress', 30, 70)
                     time.sleep(2)
 
             statusFile = open(currentTemp, 'w')
