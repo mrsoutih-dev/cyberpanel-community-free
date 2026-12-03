@@ -744,7 +744,10 @@ Install_CyberCP_Runtime_Python_Requirements() {
       || compgen -G '/usr/lib64/python3.*/EXTERNALLY-MANAGED' >/dev/null 2>&1; then
     pip_extra+=(--break-system-packages)
   fi
-  Run_Upgrade_Command env -u PYTHONHOME -u PYTHONPATH PIP_DISABLE_PIP_VERSION_CHECK=1 "$runtime_python" -m pip install --upgrade pip setuptools wheel packaging "${pip_extra[@]}" || return 1
+  # Keep Ubuntu's apt-managed pip intact. Upgrading it with itself can fail
+  # because Debian packages do not include pip's uninstall RECORD metadata.
+  # The pinned runtime requirements below are installed alongside existing
+  # packages, without uninstalling distribution-managed files.
   Run_Upgrade_Command env -u PYTHONHOME -u PYTHONPATH PIP_DISABLE_PIP_VERSION_CHECK=1 "$runtime_python" -m pip install --default-timeout=3600 --ignore-installed "${pip_extra[@]}" -r "$requirements_file"
   install_status=$?
   if [[ "$install_status" -ne 0 ]]; then
@@ -1572,7 +1575,7 @@ systemctl restart lscpd
 
 Post_Install_Display_Final_Info() {
 
-Panel_Port=$(cat /usr/local/lscp/conf/bind.conf)
+Panel_Port=$(cat /usr/local/lscp/conf/bind.conf 2>/dev/null || true)
 if [[ $Panel_Port = "" ]] ; then
   Panel_Port="8090"
 fi
