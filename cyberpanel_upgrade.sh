@@ -1024,6 +1024,7 @@ Download_Upgrade_Source() {
 }
 
 Download_Upgrade_Source "plogical/upgrade.py" "upgrade.py" "^import " || exit 1
+Download_Upgrade_Source "lscpd_binary.py" "lscpd_binary.py" "^def select_lscpd_binary" || exit 1
 Download_Upgrade_Source "cyberpanel_version.py" "cyberpanel_version.py" "^VERSION" || exit 1
 if grep -q '^from cyberpanel_firewall_migration import ' upgrade.py; then
   Download_Upgrade_Source "cyberpanel_firewall_migration.py" "cyberpanel_firewall_migration.py" "^CSF_UPGRADE_MESSAGE" || exit 1
