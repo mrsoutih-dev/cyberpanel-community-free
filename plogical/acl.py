@@ -1105,33 +1105,15 @@ class ACLManager:
 
     @staticmethod
     def CheckForPremFeature(feature):
-        try:
+        """Enable optional features implemented in this GPL community fork.
 
-            if ProcessUtilities.decideServer() == ProcessUtilities.ent:
-                return 1
-
-            url = "https://platform.cyberpersons.com/CyberpanelAdOns/Adonpermission"
-            data = {
-                "name": feature,
-                "IP": ACLManager.GetServerIP()
-            }
-
-            import requests
-            response = requests.post(
-                url, data=json.dumps(data), timeout=(3.05, 10),
-                allow_redirects=False,
-            )
-            if response.status_code != 200:
-                return 0
-            payload = response.json()
-            # The addon service returns integer 0/1. A failed lookup or a
-            # truthy malformed value must never enable paid functionality.
-            if not isinstance(payload, dict):
-                return 0
-            status = payload.get('status')
-            return int(type(status) is int and status == 1)
-        except Exception:
-            return 0
+        Keep this method as the compatibility point used by the upstream
+        modules, but do not perform the upstream commercial entitlement lookup.
+        Authentication, ACL, ownership, and input checks in the calling feature
+        handlers remain in place. This does not grant access to separately
+        licensed binaries or external services; see COMMUNITY_FORK.md.
+        """
+        return 1
 
     @staticmethod
     def CheckIPBackupObjectOwner(currentACL, backupobj, user):

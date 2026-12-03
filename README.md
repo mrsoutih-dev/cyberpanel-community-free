@@ -2,6 +2,8 @@
 
 Web Hosting Control Panel powered by OpenLiteSpeed, designed to simplify hosting management.
 
+> This checkout is an unofficial GPLv3 community fork. Features implemented in the tracked source that were gated by commercial entitlement checks are enabled in this branch. See [COMMUNITY_FORK.md](COMMUNITY_FORK.md) for scope and licensing boundaries.
+
 ---
 
 ## 🔧 Features & Services
