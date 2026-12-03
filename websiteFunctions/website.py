@@ -944,10 +944,13 @@ class WebsiteManager:
             pluginCount = len([p for p in plugins.split('\n') if p.strip()])
 
 
+            lscache = 0
             if lscachee.find('Status: Active') > -1:
-                lscache = 1
-            else:
-                lscache = 0
+                command = 'sudo -u %s %s -d error_reporting=0 /usr/bin/wp litespeed-option get cache --skip-themes --path=%s' % (
+                    shlex.quote(str(Vhuser)), shlex.quote(FinalPHPPath), shlex.quote(path))
+                cache_status = str(ProcessUtilities.outputExecutioner(command) or '').strip().splitlines()
+                if cache_status and cache_status[-1].strip().lower() in ('true', '1', 'on'):
+                    lscache = 1
 
             command = 'sudo -u %s %s -d error_reporting=0 /usr/bin/wp config list --skip-plugins --skip-themes --path=%s' % (
                 Vhuser, FinalPHPPath, path)
@@ -2087,6 +2090,15 @@ class WebsiteManager:
             php = ACLManager.getPHPString(PHPVersion)
             FinalPHPPath = '/usr/local/lsws/lsphp%s/bin/php' % (php)
 
+            def run_lscache_wp(arguments, skip_plugins=False):
+                skip_options = ' --skip-themes'
+                if skip_plugins:
+                    skip_options += ' --skip-plugins'
+                command = 'sudo -u %s %s -d error_reporting=0 /usr/bin/wp %s%s --path=%s' % (
+                    shlex.quote(str(Vhuser)), shlex.quote(FinalPHPPath), arguments,
+                    skip_options, shlex.quote(wpsite.path))
+                return ProcessUtilities.outputExecutioner(command, retRequired=True)
+
             # Update the appropriate setting based on the setting type
             if setting == 'search-indexing':
                 command = f'sudo -u {Vhuser} {FinalPHPPath} -d error_reporting=0 /usr/bin/wp option update blog_public {value} --skip-plugins --skip-themes --path={wpsite.path}'
@@ -2144,9 +2156,42 @@ Require valid-user
                     command = f'sudo -u {Vhuser} {FinalPHPPath} -d error_reporting=0 /usr/bin/wp maintenance-mode deactivate --skip-plugins --skip-themes --path={wpsite.path}'
             elif setting == 'lscache':
                 if value:
-                    command = f'sudo -u {Vhuser} {FinalPHPPath} -d error_reporting=0 /usr/bin/wp plugin activate litespeed-cache --skip-plugins --skip-themes --path={wpsite.path}'
+                    installed, output = run_lscache_wp('plugin is-installed litespeed-cache', True)
+                    if not installed:
+                        installed, output = run_lscache_wp(
+                            'plugin install litespeed-cache --activate', True)
+
+                    if installed:
+                        active, plugin_status = run_lscache_wp(
+                            'plugin status litespeed-cache', True)
+                        if not active or 'Status: Active' not in str(plugin_status):
+                            active, output = run_lscache_wp(
+                                'plugin activate litespeed-cache', True)
+                        if active:
+                            cache_enabled, output = run_lscache_wp(
+                                'litespeed-option set cache true')
+                            if cache_enabled:
+                                result = 'Success: LiteSpeed page cache enabled.'
+                            else:
+                                result = 'Error: ' + str(output or 'Could not enable LiteSpeed page cache.')[:2000]
+                        else:
+                            result = 'Error: ' + str(output or 'Could not activate LiteSpeed Cache.')[:2000]
+                    else:
+                        result = 'Error: ' + str(output or 'Could not install LiteSpeed Cache.')[:2000]
                 else:
-                    command = f'sudo -u {Vhuser} {FinalPHPPath} -d error_reporting=0 /usr/bin/wp plugin deactivate litespeed-cache --skip-plugins --skip-themes --path={wpsite.path}'
+                    active, plugin_status = run_lscache_wp(
+                        'plugin status litespeed-cache', True)
+                    if active and 'Status: Active' in str(plugin_status):
+                        cache_disabled, output = run_lscache_wp(
+                            'litespeed-option set cache false')
+                        if cache_disabled:
+                            result = 'Success: LiteSpeed page cache disabled.'
+                        else:
+                            result = 'Error: ' + str(output or 'Could not disable LiteSpeed page cache.')[:2000]
+                    elif active:
+                        result = 'Success: LiteSpeed page cache is already disabled.'
+                    else:
+                        result = 'Error: ' + str(plugin_status or 'Could not check LiteSpeed Cache status.')[:2000]
             else:
                 resp = {'status': 0, 'error_message': 'Invalid setting type'}
                 if data.get('legacy_response'):
@@ -2155,7 +2200,8 @@ Require valid-user
                 else:
                     return JsonResponse(resp)
 
-            result = ProcessUtilities.outputExecutioner(command)
+            if setting != 'lscache':
+                result = ProcessUtilities.outputExecutioner(command)
             if result.find('Error:') > -1:
                 resp = {'status': 0, 'error_message': result}
                 if data.get('legacy_response'):

@@ -581,9 +581,7 @@ app.controller('WPsiteHome', function ($scope, $http, $timeout, $compile, $windo
 
             if (response.data.status === 1) {
                 $('#WPVersion').text(response.data.ret_data.version);
-                if (response.data.ret_data.lscache === 1) {
-                    $('#lscache').prop('checked', true);
-                }
+                $('#lscache').prop('checked', Number(response.data.ret_data.lscache) === 1);
                 if (response.data.ret_data.debugging === 1) {
                     $('#debugging').prop('checked', true);
                 }
@@ -679,6 +677,9 @@ app.controller('WPsiteHome', function ($scope, $http, $timeout, $compile, $windo
                 if (setting === 'searchIndex') {
                     $scope.searchIndex = $scope.searchIndex === 1 ? 0 : 1;
                 }
+                if (setting === 'lscache') {
+                    $('#lscache').prop('checked', !$('#lscache').is(':checked'));
+                }
                 if (setting === "PasswordProtection") {
                     location.reload();
                 }
@@ -689,6 +690,9 @@ app.controller('WPsiteHome', function ($scope, $http, $timeout, $compile, $windo
             // Revert the change on error
             if (setting === 'searchIndex') {
                 $scope.searchIndex = $scope.searchIndex === 1 ? 0 : 1;
+            }
+            if (setting === 'lscache') {
+                $('#lscache').prop('checked', !$('#lscache').is(':checked'));
             }
             console.error('Failed to update setting:', error);
         });
@@ -3944,9 +3948,7 @@ app.controller('WPsiteHome', function ($scope, $http, $timeout, $compile, $windo
 
             if (response.data.status === 1) {
                 $('#WPVersion').text(response.data.ret_data.version);
-                if (response.data.ret_data.lscache === 1) {
-                    $('#lscache').prop('checked', true);
-                }
+                $('#lscache').prop('checked', Number(response.data.ret_data.lscache) === 1);
                 if (response.data.ret_data.debugging === 1) {
                     $('#debugging').prop('checked', true);
                 }
@@ -4042,6 +4044,9 @@ app.controller('WPsiteHome', function ($scope, $http, $timeout, $compile, $windo
                 if (setting === 'searchIndex') {
                     $scope.searchIndex = $scope.searchIndex === 1 ? 0 : 1;
                 }
+                if (setting === 'lscache') {
+                    $('#lscache').prop('checked', !$('#lscache').is(':checked'));
+                }
                 if (setting === "PasswordProtection") {
                     location.reload();
                 }
@@ -4052,6 +4057,9 @@ app.controller('WPsiteHome', function ($scope, $http, $timeout, $compile, $windo
             // Revert the change on error
             if (setting === 'searchIndex') {
                 $scope.searchIndex = $scope.searchIndex === 1 ? 0 : 1;
+            }
+            if (setting === 'lscache') {
+                $('#lscache').prop('checked', !$('#lscache').is(':checked'));
             }
             console.error('Failed to update setting:', error);
         });
@@ -7730,9 +7738,7 @@ app.controller('WPsiteHome', function ($scope, $http, $timeout, $compile, $windo
 
             if (response.data.status === 1) {
                 $('#WPVersion').text(response.data.ret_data.version);
-                if (response.data.ret_data.lscache === 1) {
-                    $('#lscache').prop('checked', true);
-                }
+                $('#lscache').prop('checked', Number(response.data.ret_data.lscache) === 1);
                 if (response.data.ret_data.debugging === 1) {
                     $('#debugging').prop('checked', true);
                 }
@@ -7828,6 +7834,9 @@ app.controller('WPsiteHome', function ($scope, $http, $timeout, $compile, $windo
                 if (setting === 'searchIndex') {
                     $scope.searchIndex = $scope.searchIndex === 1 ? 0 : 1;
                 }
+                if (setting === 'lscache') {
+                    $('#lscache').prop('checked', !$('#lscache').is(':checked'));
+                }
                 if (setting === "PasswordProtection") {
                     location.reload();
                 }
@@ -7838,6 +7847,9 @@ app.controller('WPsiteHome', function ($scope, $http, $timeout, $compile, $windo
             // Revert the change on error
             if (setting === 'searchIndex') {
                 $scope.searchIndex = $scope.searchIndex === 1 ? 0 : 1;
+            }
+            if (setting === 'lscache') {
+                $('#lscache').prop('checked', !$('#lscache').is(':checked'));
             }
             console.error('Failed to update setting:', error);
         });

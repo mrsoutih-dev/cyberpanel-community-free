@@ -1060,6 +1060,19 @@ class ApplicationInstaller(multi.Thread):
             if result.find('Success:') == -1:
                 raise BaseException(result)
 
+            statusFile = open(tempStatusPath, 'w')
+            statusFile.writelines('Enabling LiteSpeed page cache,94')
+            statusFile.close()
+
+            command = '%s -d error_reporting=0 /usr/bin/wp litespeed-option set cache true --path=%s' % (
+                shlex.quote(FinalPHPPath), shlex.quote(finalPath))
+            cache_enabled, cache_result = ProcessUtilities.outputExecutioner(
+                command, externalApp, retRequired=True)
+            if not cache_enabled:
+                logging.writeToFile(
+                    'WordPress installed, but LiteSpeed page cache could not be enabled: %s' %
+                    str(cache_result))
+
 
             ### install CyberSMTP
 
