@@ -483,7 +483,7 @@ def restartMySQL(request):
         return redirect(loadLoginPage)
 
 
-@premium_entitlement_required('Filemanager', label='MySQL Manager')
+@premium_entitlement_required('community:mysql-manager', label='MySQL Manager')
 def generateRecommendations(request):
     try:
         userID = request.session['userID']
@@ -509,7 +509,7 @@ def generateRecommendations(request):
         return redirect(loadLoginPage)
 
 
-@premium_entitlement_required('Filemanager', label='MySQL Manager')
+@premium_entitlement_required('community:mysql-manager', label='MySQL Manager')
 def applyMySQLChanges(request):
     try:
 
@@ -541,7 +541,7 @@ SUPPORTED_MARIADB_UPGRADE_VERSIONS = frozenset(('10.6', '10.11'))
 
 
 @require_POST
-@premium_entitlement_required('Filemanager', label='MySQL Manager')
+@premium_entitlement_required('community:mysql-manager', label='MySQL Manager')
 def upgrademysqlnow(request):
     try:
         from plogical.virtualHostUtilities import virtualHostUtilities

@@ -9,7 +9,7 @@ from plogical.acl import ACLManager
 
 def wordpress_manager_available():
     try:
-        status = ACLManager.CheckForPremFeature('wp-manager')
+        status = ACLManager.CheckForPremFeature('community:wordpress-manager')
         return type(status) is int and status == 1
     except Exception:
         return False

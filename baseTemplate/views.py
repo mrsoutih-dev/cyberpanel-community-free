@@ -852,7 +852,7 @@ def analyzeSSHSecurity(request):
             return HttpResponse(json.dumps({'error': 'Admin only'}), content_type='application/json', status=403)
         
         # Check if user has CyberPanel addons
-        if not ACLManager.CheckForPremFeature('all'):
+        if not ACLManager.CheckForPremFeature('community:security-tools'):
             return HttpResponse(json.dumps({
                 'status': 0,
                 'addon_required': True,
@@ -1170,7 +1170,7 @@ def blockIPAddress(request):
             return HttpResponse(json.dumps({'error': 'Admin only'}), content_type='application/json', status=403)
         
         # Check if user has CyberPanel addons
-        if not ACLManager.CheckForPremFeature('all'):
+        if not ACLManager.CheckForPremFeature('community:security-tools'):
             return HttpResponse(json.dumps({
                 'status': 0,
                 'error': 'Premium feature required'

@@ -22,8 +22,8 @@ class PackagesManager:
 
     @staticmethod
     def checkAddonAccess():
-        """Resource limits require the same server entitlement as their paid UI."""
-        return ACLManager.CheckForPremFeature('all') == 1
+        """Use the community allowlist for source-included resource limits."""
+        return ACLManager.CheckForPremFeature('community:resource-limits') == 1
 
     def packagesHome(self):
         proc = httpProc(self.request, 'packages/index.html',

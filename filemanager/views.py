@@ -345,7 +345,7 @@ def editFile(request):
     except KeyError:
         return redirect(loadLoginPage)
 
-@premium_entitlement_required('Filemanager', label='Root File Manager',
+@premium_entitlement_required('community:root-file-manager', label='Root File Manager',
                               page_redirect='https://cyberpanel.net/cyberpanel-addons')
 def FileManagerRoot(request):
     from plogical.httpProc import httpProc
@@ -399,7 +399,7 @@ def downloadFile(request):
     except KeyError:
         return redirect(loadLoginPage)
 
-@premium_entitlement_required('Filemanager', label='Root File Manager')
+@premium_entitlement_required('community:root-file-manager', label='Root File Manager')
 def RootDownloadFile(request):
     try:
         userID = request.session['userID']

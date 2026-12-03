@@ -96,11 +96,11 @@ class PremiumEmailTests(unittest.TestCase):
                     ('fetchStatus',) if name == 'fetchRspamdSettings' else (
                         ('logstatus',) if name == 'FetchRspamdLog' else ()))
                 self.assert_denied(self.ns[name](self.req), flags)
-                self.acl.CheckForPremFeature.assert_called_once_with('email-debugger')
+                self.acl.CheckForPremFeature.assert_called_once_with('community:email-debugger')
 
     def test_unpaid_email_limits_stop_before_mailbox_read_or_install(self):
         self.assert_denied(self.mail_class(self.req).SaveEmailLimitsNew(), ('createStatus',))
-        self.acl.CheckForPremFeature.assert_called_once_with('all')
+        self.acl.CheckForPremFeature.assert_called_once_with('community:email-limits')
 
     def test_lookup_exception_and_malformed_grants_deny_before_mail_work(self):
         for value in (True, '1', 1.0, None):
@@ -129,14 +129,14 @@ class PremiumEmailTests(unittest.TestCase):
                 request = SimpleNamespace(body=json.dumps(dict(json.loads(self.req.body), controller=name, serverUserName='admin')).encode(),
                                           META={'HTTP_AUTHORIZATION':'inert-token'}, session={})
                 self.assert_denied(self.ns['router'](request))
-                self.acl.CheckForPremFeature.assert_called_once_with('email-debugger')
+                self.acl.CheckForPremFeature.assert_called_once_with('community:email-debugger')
 
     def test_debugger_view_reuses_authoritative_cloud_denial_once(self):
         for name in DEBUGGER:
             with self.subTest(name=name):
                 self.acl.reset_mock()
                 self.assert_denied(self.ns[name](self.req))
-                self.acl.CheckForPremFeature.assert_called_once_with('email-debugger')
+                self.acl.CheckForPremFeature.assert_called_once_with('community:email-debugger')
                 self.acl.GetServerIP.assert_not_called()
 
     def test_paid_rspamd_actions_preserve_original_commands_and_response(self):
@@ -182,7 +182,7 @@ class PremiumEmailTests(unittest.TestCase):
         self.services['ProcessUtilities'].outputExecutioner.return_value = '1,None'
         response = self.mail_class(self.req).SaveEmailLimitsNew()
         self.assertEqual(json.loads(response.content)['status'], 1)
-        self.acl.CheckForPremFeature.assert_called_once_with('all')
+        self.acl.CheckForPremFeature.assert_called_once_with('community:email-limits')
         self.assertEqual(self.acl.checkOwnership.call_args.args[0], 'owned.example')
         self.services['ProcessUtilities'].executioner.assert_any_call(
             '/usr/local/CyberCP/bin/python /inert/CyberCP/plogical/mailUtilities.py SetupEmailLimits')
@@ -194,7 +194,7 @@ class PremiumEmailTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.acl.reset_mock()
                 self.assertEqual(json.loads(self.ns[name](self.req).content)['status'], 1)
-                self.acl.CheckForPremFeature.assert_called_once_with('email-debugger')
+                self.acl.CheckForPremFeature.assert_called_once_with('community:email-debugger')
         self.services['create_private_token_file'].assert_called_once_with('/inert/reports')
         self.services['MailServerManager'].return_value.start.assert_called_once_with()
 

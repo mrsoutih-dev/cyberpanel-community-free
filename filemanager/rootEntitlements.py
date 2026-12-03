@@ -9,7 +9,7 @@ def require_root_entitlement(data):
     if data.get('domainName'):
         raise PermissionError('Root operations require the root file manager.')
     try:
-        status = ACLManager.CheckForPremFeature('Filemanager')
+        status = ACLManager.CheckForPremFeature('community:root-file-manager')
         available = type(status) is int and status == 1
     except Exception:
         available = False

@@ -24,6 +24,21 @@ from re import compile
 
 class ACLManager:
 
+    COMMUNITY_FEATURE_ENTITLEMENTS = frozenset({
+        'community:apache-manager',
+        'community:backup-v2',
+        'community:backup-retention',
+        'community:docker-manager',
+        'community:email-debugger',
+        'community:email-limits',
+        'community:mysql-manager',
+        'community:resource-limits',
+        'community:root-file-manager',
+        'community:security-tools',
+        'community:ssl-v2',
+        'community:web-terminal',
+        'community:wordpress-manager',
+    })
 
     AdminACL = '{"adminStatus":1, "versionManagement": 1, "createNewUser": 1, "listUsers": 1, "deleteUser":1 , "resellerCenter": 1, ' \
                '"changeUserACL": 1, "createWebsite": 1, "modifyWebsite": 1, "suspendWebsite": 1, "deleteWebsite": 1, ' \
@@ -1105,15 +1120,14 @@ class ACLManager:
 
     @staticmethod
     def CheckForPremFeature(feature):
-        """Enable optional features implemented in this GPL community fork.
+        """Enable only the optional features shipped in this GPL fork.
 
-        Keep this method as the compatibility point used by the upstream
-        modules, but do not perform the upstream commercial entitlement lookup.
-        Authentication, ACL, ownership, and input checks in the calling feature
-        handlers remain in place. This does not grant access to separately
-        licensed binaries or external services; see COMMUNITY_FORK.md.
+        Unknown and generic upstream entitlement keys are denied so this fork
+        does not grant access to separately installed add-ons. Authentication,
+        ACL, ownership, and input checks in the feature handlers remain in
+        place. See COMMUNITY_FORK.md for the feature list and boundaries.
         """
-        return 1
+        return int(type(feature) is str and feature in ACLManager.COMMUNITY_FEATURE_ENTITLEMENTS)
 
     @staticmethod
     def CheckIPBackupObjectOwner(currentACL, backupobj, user):

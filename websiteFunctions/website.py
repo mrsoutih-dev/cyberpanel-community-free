@@ -3660,20 +3660,9 @@ context /cyberpanel_suspension_page.html {
             else:
                 Data['ftp'] = 0
 
-            # Add-on check logic (copied from sshAccess)
-            url = "https://platform.cyberpersons.com/CyberpanelAdOns/Adonpermission"
-            addon_data = {
-                "name": "all",
-                "IP": ACLManager.GetServerIP()
-            }
-            import requests
-            import json
-            try:
-                response = requests.post(url, data=json.dumps(addon_data))
-                Status = response.json().get('status', 0)
-            except Exception:
-                Status = 0
-            Data['has_addons'] = bool((Status == 1) or ProcessUtilities.decideServer() == ProcessUtilities.ent)
+            Data['has_addons'] = (
+                ACLManager.CheckForPremFeature('community:web-terminal') == 1
+            )
 
             # SSL check (self-signed logic)
             cert_path = '/etc/letsencrypt/live/%s/fullchain.pem' % (self.domain)
@@ -5809,20 +5798,7 @@ StrictHostKeyChecking no
         # Terminal service and firewall policy are managed by the administrator.
 
 
-        # Add-on check logic
-        url = "https://platform.cyberpersons.com/CyberpanelAdOns/Adonpermission"
-        data = {
-            "name": "all",
-            "IP": ACLManager.GetServerIP()
-        }
-        import requests
-        import json
-        try:
-            response = requests.post(url, data=json.dumps(data))
-            Status = response.json().get('status', 0)
-        except Exception:
-            Status = 0
-        has_addons = (Status == 1) or ProcessUtilities.decideServer() == ProcessUtilities.ent
+        has_addons = ACLManager.CheckForPremFeature('community:web-terminal') == 1
 
         from plogical.CyberCPLogFileWriter import CyberCPLogFileWriter
 
@@ -7692,7 +7668,7 @@ StrictHostKeyChecking no
             final_json = json.dumps(final_dic)
             return HttpResponse(final_json)
 
-    @premium_entitlement_required('docker-manager', label='Docker Manager', page_redirect='pricing')
+    @premium_entitlement_required('community:docker-manager', label='Docker Manager', page_redirect='pricing')
     def CreateDockerPackage(self, request=None, userID=None, data=None, DeleteID=None):
         Data = {}
 
@@ -7716,7 +7692,7 @@ StrictHostKeyChecking no
                         Data, 'createWebsite')
         return proc.render()
 
-    @premium_entitlement_required('docker-manager', label='Docker Manager', page_redirect='pricing')
+    @premium_entitlement_required('community:docker-manager', label='Docker Manager', page_redirect='pricing')
     def AssignPackage(self, request=None, userID=None, data=None, DeleteID=None):
 
         currentACL = ACLManager.loadedACL(userID)
@@ -7741,7 +7717,7 @@ StrictHostKeyChecking no
                         Data, 'createWebsite')
         return proc.render()
 
-    @premium_entitlement_required('docker-manager', label='Docker Manager', page_redirect='pricing')
+    @premium_entitlement_required('community:docker-manager', label='Docker Manager', page_redirect='pricing')
     def CreateDockersite(self, request=None, userID=None, data=None):
         adminNames = ACLManager.loadAllUsers(userID)
         Data = {'adminNames': adminNames}
@@ -7765,7 +7741,7 @@ StrictHostKeyChecking no
                         Data, 'createWebsite')
         return proc.render()
 
-    @premium_entitlement_required('docker-manager', label='Docker Manager', flags=('installStatus', 'createWebSiteStatus'))
+    @premium_entitlement_required('community:docker-manager', label='Docker Manager', flags=('installStatus', 'createWebSiteStatus'))
     def AddDockerpackage(self, userID=None, data=None):
         try:
 
@@ -7795,7 +7771,7 @@ StrictHostKeyChecking no
             final_json = json.dumps(final_dic)
             return HttpResponse(final_json)
 
-    @premium_entitlement_required('docker-manager', label='Docker Manager', flags=('installStatus', 'createWebSiteStatus'))
+    @premium_entitlement_required('community:docker-manager', label='Docker Manager', flags=('installStatus', 'createWebSiteStatus'))
     def Getpackage(self, userID=None, data=None):
         try:
             currentACL = ACLManager.loadedACL(userID)
@@ -7829,7 +7805,7 @@ StrictHostKeyChecking no
             final_json = json.dumps(final_dic)
             return HttpResponse(final_json)
 
-    @premium_entitlement_required('docker-manager', label='Docker Manager', flags=('installStatus', 'createWebSiteStatus'))
+    @premium_entitlement_required('community:docker-manager', label='Docker Manager', flags=('installStatus', 'createWebSiteStatus'))
     def Updatepackage(self, userID=None, data=None):
         try:
 
@@ -7864,7 +7840,7 @@ StrictHostKeyChecking no
             final_json = json.dumps(final_dic)
             return HttpResponse(final_json)
 
-    @premium_entitlement_required('docker-manager', label='Docker Manager', flags=('installStatus', 'createWebSiteStatus'))
+    @premium_entitlement_required('community:docker-manager', label='Docker Manager', flags=('installStatus', 'createWebSiteStatus'))
     def AddAssignment(self, userID=None, data=None):
         try:
 
@@ -7903,7 +7879,7 @@ StrictHostKeyChecking no
             final_json = json.dumps(final_dic)
             return HttpResponse(final_json)
 
-    @premium_entitlement_required('docker-manager', label='Docker Manager', flags=('installStatus', 'createWebSiteStatus'))
+    @premium_entitlement_required('community:docker-manager', label='Docker Manager', flags=('installStatus', 'createWebSiteStatus'))
     def submitDockerSiteCreation(self, userID=None, data=None):
         try:
             admin = Administrator.objects.get(pk=userID)
@@ -8087,7 +8063,7 @@ StrictHostKeyChecking no
             final_json = json.dumps(final_dic)
             return HttpResponse(final_json)
 
-    @premium_entitlement_required('docker-manager', label='Docker Manager', page_redirect='pricing')
+    @premium_entitlement_required('community:docker-manager', label='Docker Manager', page_redirect='pricing')
     def Dockersitehome(self, request=None, userID=None, data=None, DeleteID=None):
         currentACL = ACLManager.loadedACL(userID)
         admin = Administrator.objects.get(pk=userID)

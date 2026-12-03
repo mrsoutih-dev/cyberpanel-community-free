@@ -100,12 +100,12 @@ class DatabaseManager:
         proc = httpProc(request, template, {'websitesList': websitesName}, 'deleteDatabase')
         return proc.render()
 
-    @premium_entitlement_required('Filemanager', label='MySQL Manager',
+    @premium_entitlement_required('community:mysql-manager', label='MySQL Manager',
                                   page_redirect='https://cyberpanel.net/cyberpanel-addons')
     def MySQLManager(self, request=None, userID=None):
         proc = httpProc(request, 'databases/mysqlmanager.html', None, 'admin')
         return proc.render()
-    @premium_entitlement_required('Filemanager', label='MySQL Manager',
+    @premium_entitlement_required('community:mysql-manager', label='MySQL Manager',
                                   page_redirect='https://cyberpanel.net/cyberpanel-addons')
     def OptimizeMySQL(self, request = None, userID = None):
         from cloudAPI.cloudManager import CloudManager
@@ -122,7 +122,7 @@ class DatabaseManager:
         proc = httpProc(request, template, data, 'admin')
         return proc.render()
 
-    @premium_entitlement_required('Filemanager', label='MySQL Manager',
+    @premium_entitlement_required('community:mysql-manager', label='MySQL Manager',
                                   page_redirect='https://cyberpanel.net/cyberpanel-addons')
     def Upgardemysql(self, request = None, userID = None):
         data={}

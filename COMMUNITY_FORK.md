@@ -4,13 +4,15 @@ This is an unofficial community fork of the public CyberPanel source repository.
 
 ## What this fork changes
 
-The upstream `ACLManager.CheckForPremFeature()` method now reports source-included optional features as available without contacting the upstream add-on entitlement service. This applies to feature code shipped in this repository, including the in-repository WordPress manager, Backup V2, SSL V2, Root File Manager, Email Debugger/Rspamd, and other modules that use this entitlement method.
+The upstream `ACLManager.CheckForPremFeature()` method now reports a fixed allowlist of source-included features as available without contacting the upstream add-on entitlement service. This fork uses namespaced `community:` keys for those features; generic keys such as `all` and unknown add-on keys are denied.
+
+The allowlist covers the modules present in this repository: WordPress Manager, Backup V2, Google Drive backup retention, SSL V2, Root File Manager, Email Debugger and Rspamd, Apache Manager, Docker Manager, MySQL Manager, Email Limits, resource limits, SSH security tools, and Web Terminal. The source paths that previously contacted the add-on service directly now use these same explicit community keys.
 
 The change is limited to the commercial entitlement lookup. Existing authentication, user ACL, site ownership, request validation, and filesystem checks in feature handlers are left intact.
 
 ## What this fork does not provide
 
-This change does not include or license separate proprietary products, binaries, or hosted services. In particular, it does not unlock LiteSpeed Web Server Enterprise, the separately distributed CyberPanel `.htaccess` module, paid cloud services, or any add-on whose implementation is not present in this repository. Those products remain subject to their own licenses and terms.
+This change does not include or license separate proprietary products, binaries, or hosted services. In particular, it does not unlock LiteSpeed Web Server Enterprise, the separately distributed CyberPanel `.htaccess` module, Roundcube integration, paid cloud services, or any add-on whose implementation is not present in this repository. Those products remain subject to their own licenses and terms.
 
 ## Attribution
 

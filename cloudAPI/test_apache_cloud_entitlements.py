@@ -35,7 +35,7 @@ class ApacheCloudEntitlementTests(unittest.TestCase):
     def test_unpaid_apache_stops_before_cloud_account_creation(self):
         response=self.cloud.submitWebsiteCreation()
         self.assertEqual(json.loads(response.content)['createWebSiteStatus'],0)
-        self.acl.CheckForPremFeature.assert_called_once_with('all')
+        self.acl.CheckForPremFeature.assert_called_once_with('community:apache-manager')
         self.no_work()
 
     def test_lookup_failure_and_invalid_flag_stop_before_account_work(self):

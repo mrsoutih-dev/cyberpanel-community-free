@@ -754,7 +754,7 @@ def ConfigureV2Backup(request):
         if ACLManager.currentContextPermission(current_acl, 'createBackup') == 0:
             return ACLManager.loadError()
 
-        if ACLManager.CheckForPremFeature('all'):
+        if ACLManager.CheckForPremFeature('community:backup-v2'):
             BackupStat = 1
         else:
             BackupStat = 0
@@ -769,7 +769,7 @@ def ConfigureV2Backup(request):
         logging.writeToFile(str(msg))
         return redirect(loadLoginPage)
 
-@premium_entitlement_required('all', label='Backup V2', flags=('installStatus', 'fetchStatus'))
+@premium_entitlement_required('community:backup-v2', label='Backup V2', flags=('installStatus', 'fetchStatus'))
 def ConfigureV2BackupSetup(request):
     try:
         userID = request.session['userID']
@@ -837,7 +837,7 @@ def DeleteRepoV2(request):
     except KeyError:
         return redirect(loadLoginPage)
 
-@premium_entitlement_required('all', label='Backup V2', flags=('installStatus', 'fetchStatus'))
+@premium_entitlement_required('community:backup-v2', label='Backup V2', flags=('installStatus', 'fetchStatus'))
 def CreateV2BackupButton(request):
     try:
         userID = request.session['userID']
@@ -899,7 +899,7 @@ def RestoreV2backupSite(request):
     except KeyError:
         return redirect(loadLoginPage)
 
-@premium_entitlement_required('all', label='Backup V2', flags=('installStatus', 'fetchStatus'))
+@premium_entitlement_required('community:backup-v2', label='Backup V2', flags=('installStatus', 'fetchStatus'))
 def RestorePathV2(request):
     try:
         userID = request.session['userID']
@@ -945,7 +945,7 @@ def RestorePathV2(request):
         json_data = json.dumps(data_ret)
         return HttpResponse(json_data)
 
-@premium_entitlement_required('all', label='Backup V2', flags=('installStatus', 'fetchStatus'))
+@premium_entitlement_required('community:backup-v2', label='Backup V2', flags=('installStatus', 'fetchStatus'))
 def DeleteSnapshotV2Final(request):
     try:
         userID = request.session['userID']
@@ -989,7 +989,7 @@ def DeleteSnapshotV2Final(request):
         json_data = json.dumps(data_ret)
         return HttpResponse(json_data)
 
-@premium_entitlement_required('all', label='Backup V2', flags=('installStatus', 'fetchStatus'))
+@premium_entitlement_required('community:backup-v2', label='Backup V2', flags=('installStatus', 'fetchStatus'))
 def selectwebsiteRetorev2(request):
     try:
         userID = request.session['userID']
@@ -1023,7 +1023,7 @@ def selectwebsiteRetorev2(request):
         final_json = json.dumps(final_dic)
         return HttpResponse(final_json)
 
-@premium_entitlement_required('all', label='Backup V2', flags=('installStatus', 'fetchStatus'))
+@premium_entitlement_required('community:backup-v2', label='Backup V2', flags=('installStatus', 'fetchStatus'))
 def ConfigureSftpV2Backup(request):
     try:
         userID = request.session['userID']
@@ -1082,7 +1082,7 @@ def ConfigureSftpV2Backup(request):
         final_json = json.dumps(final_dic)
         return HttpResponse(final_json)
 
-@premium_entitlement_required('all', label='Backup V2', flags=('installStatus', 'fetchStatus'))
+@premium_entitlement_required('community:backup-v2', label='Backup V2', flags=('installStatus', 'fetchStatus'))
 def selectwebsiteCreatev2(request):
     try:
         userID = request.session['userID']
@@ -1125,7 +1125,7 @@ def selectwebsiteCreatev2(request):
         final_json = json.dumps(final_dic)
         return HttpResponse(final_json)
 
-@premium_entitlement_required('all', label='Backup V2', flags=('installStatus', 'fetchStatus'))
+@premium_entitlement_required('community:backup-v2', label='Backup V2', flags=('installStatus', 'fetchStatus'))
 def selectreporestorev2(request):
     try:
         userID = request.session['userID']
@@ -1205,7 +1205,7 @@ def DeleteScheduleV2(request):
         final_json = json.dumps(final_dic)
         return HttpResponse(final_json)
 
-@premium_entitlement_required('all', label='Backup V2', flags=('installStatus', 'fetchStatus'))
+@premium_entitlement_required('community:backup-v2', label='Backup V2', flags=('installStatus', 'fetchStatus'))
 def CreateScheduleV2(request):
     try:
         userID = request.session['userID']

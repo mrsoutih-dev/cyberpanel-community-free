@@ -10,7 +10,7 @@ from plogical.acl import ACLManager
 
 def apache_manager_available():
     try:
-        status = ACLManager.CheckForPremFeature('all')
+        status = ACLManager.CheckForPremFeature('community:apache-manager')
         return type(status) is int and status == 1
     except Exception:
         return False

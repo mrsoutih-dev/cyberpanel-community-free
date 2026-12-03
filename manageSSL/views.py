@@ -36,7 +36,7 @@ def v2ManageSSL(request):
 
     data = {}
 
-    if ACLManager.CheckForPremFeature('all'):
+    if ACLManager.CheckForPremFeature('community:ssl-v2'):
         data['PremStat'] = 1
     else:
         data['PremStat'] = 0
@@ -64,7 +64,7 @@ def v2ManageSSL(request):
                     data, 'manageSSL')
     return proc.render()
 
-@premium_entitlement_required('all', label='SSL V2', flags=('SSL',))
+@premium_entitlement_required('community:ssl-v2', label='SSL V2', flags=('SSL',))
 def v2IssueSSL(request):
     try:
         userID = request.session['userID']

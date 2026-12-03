@@ -1099,7 +1099,7 @@ class CloudManager:
         except BaseException as msg:
             return self.ajaxPre(0, str(msg))
 
-    @premium_entitlement_required('Filemanager', label='MySQL Manager')
+    @premium_entitlement_required('community:mysql-manager', label='MySQL Manager')
     def fetchRam(self, request):
         try:
             # request.session['userID'] = self.admin.pk
@@ -1131,7 +1131,7 @@ class CloudManager:
         except BaseException as msg:
             return self.ajaxPre(0, str(msg))
 
-    @premium_entitlement_required('Filemanager', label='MySQL Manager')
+    @premium_entitlement_required('community:mysql-manager', label='MySQL Manager')
     def applyMySQLChanges(self, request):
         try:
             request.session['userID'] = self.admin.pk
@@ -1484,7 +1484,7 @@ class CloudManager:
         except BaseException as msg:
             return self.ajaxPre(0, str(msg))
 
-    @premium_entitlement_required('email-debugger', label='Email Debugger')
+    @premium_entitlement_required('community:email-debugger', label='Email Debugger')
     def RunServerLevelEmailChecks(self):
         try:
 
@@ -1504,7 +1504,7 @@ class CloudManager:
         except BaseException as msg:
             return self.ajaxPre(0, str(msg))
 
-    @premium_entitlement_required('email-debugger', label='Email Debugger')
+    @premium_entitlement_required('community:email-debugger', label='Email Debugger')
     def ReadReport(self):
         try:
             reportToken = self.data['reportFile']
@@ -1525,7 +1525,7 @@ class CloudManager:
             json_data = json.dumps(data_ret)
             return HttpResponse(json_data)
 
-    @premium_entitlement_required('email-debugger', label='Email Debugger')
+    @premium_entitlement_required('community:email-debugger', label='Email Debugger')
     def ResetEmailConfigurations(self):
         try:
 
@@ -1559,7 +1559,7 @@ class CloudManager:
         except BaseException as msg:
             return self.ajaxPre(0, str(msg))
 
-    @premium_entitlement_required('email-debugger', label='Email Debugger')
+    @premium_entitlement_required('community:email-debugger', label='Email Debugger')
     def debugEmailForSite(self):
         try:
 
@@ -1577,7 +1577,7 @@ class CloudManager:
         except BaseException as msg:
             return self.ajaxPre(0, str(msg))
 
-    @premium_entitlement_required('email-debugger', label='Email Debugger')
+    @premium_entitlement_required('community:email-debugger', label='Email Debugger')
     def fixMailSSL(self, request):
         try:
 

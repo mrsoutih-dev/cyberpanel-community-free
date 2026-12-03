@@ -113,7 +113,7 @@ class CloudWordPressEntitlementTests(unittest.TestCase):
             with self.subTest(method=name):
                 self.acl.reset_mock()
                 self.assert_denied(getattr(self.cloud, name)())
-                self.acl.CheckForPremFeature.assert_called_once_with('wp-manager')
+                self.acl.CheckForPremFeature.assert_called_once_with('community:wordpress-manager')
 
     def test_lookup_exception_denies_every_direct_method(self):
         self.acl.CheckForPremFeature.side_effect = TimeoutError('unavailable')
@@ -139,7 +139,7 @@ class CloudWordPressEntitlementTests(unittest.TestCase):
                 self.acl.reset_mock()
                 result = self.ns['router'](self.request(action))
                 self.assert_denied(result)
-                self.acl.CheckForPremFeature.assert_called_once_with('wp-manager')
+                self.acl.CheckForPremFeature.assert_called_once_with('community:wordpress-manager')
                 self.ns['api_token_matches'].assert_called_with('inert-token', 'inert-token')
                 self.ns['api_two_factor_matches'].assert_called()
 

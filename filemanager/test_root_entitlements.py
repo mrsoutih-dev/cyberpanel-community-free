@@ -85,7 +85,7 @@ class RootEntitlementTests(unittest.TestCase):
         result = manager.listForTable()
         self.assertEqual(1, result['status'])
         self.assertEqual(1, len(self.process.outputExecutioner.call_args.args))
-        self.assertTrue(all(call.args == ('Filemanager',) for call in self.acl.CheckForPremFeature.call_args_list))
+        self.assertTrue(all(call.args == ('community:root-file-manager',) for call in self.acl.CheckForPremFeature.call_args_list))
 
 
 if __name__ == '__main__':

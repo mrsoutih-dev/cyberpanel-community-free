@@ -1233,7 +1233,7 @@ def installStatusMailScanner(request):
 
 ###Rspamd
 
-@premium_entitlement_required('email-debugger', label='Email Debugger',
+@premium_entitlement_required('community:email-debugger', label='Email Debugger',
                               page_redirect='https://cyberpanel.net/cyberpanel-addons')
 def Rspamd(request):
     checkIfRspamdInstalled = 0
@@ -1250,7 +1250,7 @@ def Rspamd(request):
                     {'checkIfRspamdInstalled': checkIfRspamdInstalled, 'ipAddress': ipAddress}, 'admin')
     return proc.render()
 
-@premium_entitlement_required('email-debugger', label='Email Debugger')
+@premium_entitlement_required('community:email-debugger', label='Email Debugger')
 def installRspamd(request):
     try:
         userID = request.session['userID']
@@ -1335,7 +1335,7 @@ def installStatusRspamd(request):
         final_json = json.dumps(final_dic)
         return HttpResponse(final_json)
 
-@premium_entitlement_required('email-debugger', label='Email Debugger', flags=('fetchStatus',))
+@premium_entitlement_required('community:email-debugger', label='Email Debugger', flags=('fetchStatus',))
 def fetchRspamdSettings(request):
     try:
         userID = request.session['userID']
@@ -1554,7 +1554,7 @@ def fetchRspamdSettings(request):
     except KeyError:
         return redirect(loadLoginPage)
 
-@premium_entitlement_required('email-debugger', label='Email Debugger', flags=('saveStatus',))
+@premium_entitlement_required('community:email-debugger', label='Email Debugger', flags=('saveStatus',))
 def saveRspamdConfigurations(request):
     try:
         userID = request.session['userID']
@@ -1591,7 +1591,7 @@ def saveRspamdConfigurations(request):
     except KeyError:
         return redirect(loadLoginPage)
 
-@premium_entitlement_required('email-debugger', label='Email Debugger', flags=('saveStatus',))
+@premium_entitlement_required('community:email-debugger', label='Email Debugger', flags=('saveStatus',))
 def savepostfixConfigurations(request):
     try:
         userID = request.session['userID']
@@ -1628,7 +1628,7 @@ def savepostfixConfigurations(request):
     except KeyError:
         return redirect(loadLoginPage)
 
-@premium_entitlement_required('email-debugger', label='Email Debugger', flags=('saveStatus',))
+@premium_entitlement_required('community:email-debugger', label='Email Debugger', flags=('saveStatus',))
 def saveRedisConfigurations(request):
     try:
         userID = request.session['userID']
@@ -1665,7 +1665,7 @@ def saveRedisConfigurations(request):
     except KeyError:
         return redirect(loadLoginPage)
 
-@premium_entitlement_required('email-debugger', label='Email Debugger', flags=('saveStatus',))
+@premium_entitlement_required('community:email-debugger', label='Email Debugger', flags=('saveStatus',))
 def saveclamavConfigurations(request):
     try:
         userID = request.session['userID']
@@ -1794,7 +1794,7 @@ def uninstallStatusRspamd(request):
         final_json = json.dumps(final_dic)
         return HttpResponse(final_json)
 
-@premium_entitlement_required('email-debugger', label='Email Debugger', flags=('logstatus',))
+@premium_entitlement_required('community:email-debugger', label='Email Debugger', flags=('logstatus',))
 def FetchRspamdLog(request):
     try:
         userID = request.session['userID']
@@ -1823,7 +1823,7 @@ def FetchRspamdLog(request):
         return HttpResponse(final_json)
 
 
-@premium_entitlement_required('email-debugger', label='Email Debugger')
+@premium_entitlement_required('community:email-debugger', label='Email Debugger')
 def RestartRspamd(request):
     try:
         userID = request.session['userID']
@@ -1859,7 +1859,7 @@ def RestartRspamd(request):
 
 ##Email Debugger
 
-@premium_entitlement_required('email-debugger', label='Email Debugger',
+@premium_entitlement_required('community:email-debugger', label='Email Debugger',
                               page_redirect='https://cyberpanel.net/cyberpanel-addons')
 def EmailDebugger(request):
     userID = request.session['userID']

@@ -1597,21 +1597,6 @@ def sshAccess(request, domain):
         # except Exception as e:
         #     CyberCPLogFileWriter.writeLog(f"Failed to ensure fastapi_ssh_server is running: {e}")
 
-        # # Add-on check logic
-        # url = "https://platform.cyberpersons.com/CyberpanelAdOns/Adonpermission"
-        # data = {
-        #     "name": "all",
-        #     "IP": ACLManager.GetServerIP()
-        # }
-        # import requests
-        # import json
-        # try:
-        #     response = requests.post(url, data=json.dumps(data))
-        #     Status = response.json().get('status', 0)
-        # except Exception:
-        #     Status = 0
-        # has_addons = (Status == 1) or ProcessUtilities.decideServer() == ProcessUtilities.ent
-
         # from plogical.CyberCPLogFileWriter import CyberCPLogFileWriter
 
         # CyberCPLogFileWriter.writeToFile(f"has_addons: {has_addons}")
@@ -2161,7 +2146,7 @@ def get_terminal_jwt(request):
         from websiteFunctions.models import Websites
         from plogical.acl import ACLManager
         try:
-            entitlement = ACLManager.CheckForPremFeature('all')
+            entitlement = ACLManager.CheckForPremFeature('community:web-terminal')
         except Exception:
             entitlement = 0
         if type(entitlement) is not int or entitlement != 1:

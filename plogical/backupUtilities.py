@@ -952,17 +952,7 @@ class backupUtilities:
 
                                     ### take care of apache conf
 
-                                    url = "https://platform.cyberpersons.com/CyberpanelAdOns/Adonpermission"
-                                    data = {
-                                        "name": "all",
-                                        "IP": ACLManager.GetServerIP()
-                                    }
-
-                                    import requests
-                                    response = requests.post(url, data=json.dumps(data))
-                                    Status = response.json()['status']
-
-                                    if (Status == 1):
+                                    if ACLManager.CheckForPremFeature('community:apache-manager') == 1:
 
                                         childConfPathinBKUPApache = completPath + '/' + domain + '.apache.conf'
                                         tempStatusPath = '/home/cyberpanel/fakePath'
@@ -1212,17 +1202,7 @@ class backupUtilities:
 
                     ### apache starts here
 
-                    url = "https://platform.cyberpersons.com/CyberpanelAdOns/Adonpermission"
-                    data = {
-                        "name": "all",
-                        "IP": ACLManager.GetServerIP()
-                    }
-
-                    import requests
-                    response = requests.post(url, data=json.dumps(data))
-                    Status = response.json()['status']
-
-                    if (Status == 1):
+                    if ACLManager.CheckForPremFeature('community:apache-manager') == 1:
                         confPathApache = completPath + '/apache.conf'
 
                         if os.path.exists(ProcessUtilities.debugPath):

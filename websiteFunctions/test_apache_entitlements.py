@@ -55,8 +55,8 @@ class ApacheEntitlementTests(unittest.TestCase):
                         service.reset_mock()
                     self.acl.CheckForPremFeature.side_effect = RuntimeError('unavailable') if failure else None
                     response = getattr(self.manager('owned.example'), name)(userID=7, data={})
-                    self.acl.CheckForPremFeature.assert_called_once_with('all')
-                    self.assertEqual(self.acl.mock_calls, [mock.call.CheckForPremFeature('all')])
+                    self.acl.CheckForPremFeature.assert_called_once_with('community:apache-manager')
+                    self.assertEqual(self.acl.mock_calls, [mock.call.CheckForPremFeature('community:apache-manager')])
                     self.no_effects()
                     if name == 'ApacheManager':
                         self.assertEqual((response.status_code, response.url), (302, 'pricing'))
@@ -73,7 +73,7 @@ class ApacheEntitlementTests(unittest.TestCase):
                         service.reset_mock()
                     response = getattr(self.manager(), name)(7, {'apacheBackend': value})
                     self.assertEqual(json.loads(response.content)['createWebSiteStatus'], 0)
-                    self.acl.CheckForPremFeature.assert_called_once_with('all')
+                    self.acl.CheckForPremFeature.assert_called_once_with('community:apache-manager')
                     self.no_effects()
 
     def test_malformed_flags_fail_before_lookup_or_work(self):
@@ -113,7 +113,7 @@ class ApacheEntitlementTests(unittest.TestCase):
         self.assertIn(' --apache 1', self.services['ProcessUtilities'].popenExecutioner.call_args.args[0])
         self.acl.currentContextPermission.assert_called_once()
         self.acl.checkOwnerProtection.assert_called_once()
-        self.acl.CheckForPremFeature.assert_called_once_with('all')
+        self.acl.CheckForPremFeature.assert_called_once_with('community:apache-manager')
 
     def test_paid_child_backend_preserves_ownership_denial(self):
         self.prepare_body(ownership=0)
@@ -129,7 +129,7 @@ class ApacheEntitlementTests(unittest.TestCase):
         result = self.manager().submitDomainCreation(7, data)
         self.assertEqual(json.loads(result.content)['createWebSiteStatus'], 0)
         self.assertNotIn('apacheBackend', data)
-        self.acl.CheckForPremFeature.assert_called_once_with('all')
+        self.acl.CheckForPremFeature.assert_called_once_with('community:apache-manager')
         self.services['ProcessUtilities'].popenExecutioner.assert_not_called()
         self.services['Websites'].objects.get.assert_not_called()
 
@@ -147,20 +147,20 @@ class ApacheEntitlementTests(unittest.TestCase):
             self.assertEqual(json.loads(response.content)['createWebSiteStatus'], 1, response.content)
             self.assertIn(' --apache %s' % int(apache), self.services['ProcessUtilities'].popenExecutioner.call_args.args[0])
             if apache:
-                self.acl.CheckForPremFeature.assert_called_once_with('all')
+                self.acl.CheckForPremFeature.assert_called_once_with('community:apache-manager')
             else:
                 self.acl.CheckForPremFeature.assert_not_called()
 
     def test_paid_wordpress_without_apache_grant_cannot_start_apache_install(self):
-        self.acl.CheckForPremFeature.side_effect = lambda feature: int(feature == 'wp-manager')
+        self.acl.CheckForPremFeature.side_effect = lambda feature: int(feature == 'community:wordpress-manager')
         result = self.manager().submitWorpressCreation(7, {'apacheBackend': 1})
         self.assertEqual(json.loads(result.content)['installStatus'], 0)
-        self.assertEqual(self.acl.mock_calls, [mock.call.CheckForPremFeature('wp-manager'), mock.call.CheckForPremFeature('all')])
+        self.assertEqual(self.acl.mock_calls, [mock.call.CheckForPremFeature('community:wordpress-manager'), mock.call.CheckForPremFeature('community:apache-manager')])
         self.no_effects()
 
     def test_paid_wordpress_without_apache_selection_starts_without_all_lookup(self):
         self.prepare_body()
-        self.acl.CheckForPremFeature.side_effect = lambda feature: int(feature == 'wp-manager')
+        self.acl.CheckForPremFeature.side_effect = lambda feature: int(feature == 'community:wordpress-manager')
         response = self.manager().submitWorpressCreation(7, {
             'domain': 'owned.example', 'WPVersion': '7.0.2', 'title': 'Owned',
             'adminUser': 'admin', 'PasswordByPass': 'inert', 'Email': 'admin@example.test',
@@ -170,7 +170,7 @@ class ApacheEntitlementTests(unittest.TestCase):
         self.assertEqual(json.loads(response.content)['installStatus'], 1, response.content)
         self.services['ApplicationInstaller'].return_value.start.assert_called_once()
         self.assertEqual(self.services['ApplicationInstaller'].call_args.args[1]['apacheBackend'], 0)
-        self.acl.CheckForPremFeature.assert_called_once_with('wp-manager')
+        self.acl.CheckForPremFeature.assert_called_once_with('community:wordpress-manager')
 
     def test_paid_apache_switch_retains_worker_and_ownership_gate(self):
         self.prepare_body()

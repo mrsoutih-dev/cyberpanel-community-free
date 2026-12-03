@@ -45,7 +45,7 @@ class MySQLCloudEntitlementTests(unittest.TestCase):
                 payload = json.loads(response.content)
                 self.assertEqual(payload['status'],0)
                 self.assertIn('entitlement',payload['error_message'])
-                self.acl.CheckForPremFeature.assert_called_once_with('Filemanager')
+                self.acl.CheckForPremFeature.assert_called_once_with('community:mysql-manager')
                 self.assert_no_work()
 
     def test_lookup_failure_and_malformed_status_cannot_apply_mysql_changes(self):

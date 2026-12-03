@@ -1915,7 +1915,7 @@ protocol sieve {
 
     ### emails for sites
 
-    @premium_entitlement_required('all', label='Email Limits',
+    @premium_entitlement_required('community:email-limits', label='Email Limits',
                                   page_redirect='https://cyberpanel.net/cyberpanel-addons')
     def EmailLimits(self):
 
@@ -1937,7 +1937,7 @@ protocol sieve {
                         {'websiteList': websitesName, "status": 1}, 'emailForwarding')
         return proc.render()
 
-    @premium_entitlement_required('all', label='Email Limits', flags=('createStatus',))
+    @premium_entitlement_required('community:email-limits', label='Email Limits', flags=('createStatus',))
     def SaveEmailLimitsNew(self):
         try:
             userID = self.request.session['userID']

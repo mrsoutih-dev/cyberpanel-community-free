@@ -101,7 +101,7 @@ class TerminalEntitlementTests(unittest.TestCase):
         self.acl.CheckForPremFeature.return_value = 1
         result = self.issue(self.request)
         self.assertEqual(result, {'status': 1, 'token': 'inert-signed-token', 'ssh_user': 'owneduser'})
-        self.acl.CheckForPremFeature.assert_called_once_with('all')
+        self.acl.CheckForPremFeature.assert_called_once_with('community:web-terminal')
         self.acl.checkOwnership.assert_called_once_with('owned.example', self.admins.objects.get.return_value, {'admin': 1})
         self.env['create_terminal_request'].assert_called_once_with(7, 'owneduser')
         payload = self.encoder.encode.call_args.args[0]

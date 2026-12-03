@@ -72,7 +72,7 @@ class BackupManager:
         return proc.render()
 
     def RestoreV2backupSite(self, request=None, userID=None, data=None):
-        if ACLManager.CheckForPremFeature('all'):
+        if ACLManager.CheckForPremFeature('community:backup-v2'):
             BackupStat = 1
         else:
             BackupStat = 0
@@ -81,7 +81,7 @@ class BackupManager:
         proc = httpProc(request, 'IncBackups/RestoreV2Backup.html', {'websiteList': websitesName, 'BackupStat': BackupStat}, 'createBackup')
         return proc.render()
 
-    @premium_entitlement_required('all', label='Backup V2', page_redirect='ConfigureV2Backup')
+    @premium_entitlement_required('community:backup-v2', label='Backup V2', page_redirect='ConfigureV2Backup')
     def CreateV2backupSite(self, request=None, userID=None, data=None):
         currentACL = ACLManager.loadedACL(userID)
         websitesName = ACLManager.findAllSites(currentACL, userID)
@@ -95,7 +95,7 @@ class BackupManager:
 
     def schedulev2Backups(self, request=None, userID=None, data=None):
 
-        if ACLManager.CheckForPremFeature('all'):
+        if ACLManager.CheckForPremFeature('community:backup-v2'):
             BackupStat = 1
         else:
             BackupStat = 0

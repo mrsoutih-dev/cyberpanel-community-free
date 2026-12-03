@@ -10,7 +10,7 @@ This feature adds a convenient "Block IP" button directly in the CyberPanel dash
 - **Firewalld Integration**: Works with firewalld (the standard Linux firewall)
 - **Visual Feedback**: Loading states, success notifications, and blocked status indicators
 - **Security Integration**: Automatically appears on "Brute Force Attack Detected" alerts
-- **Admin-Only Access**: Restricted to administrators with CyberPanel addons
+- **Admin-Only Access**: Restricted to administrators; included in this community fork
 
 ## Implementation Details
 
@@ -19,7 +19,7 @@ This feature adds a convenient "Block IP" button directly in the CyberPanel dash
 #### 1. New API Endpoint (`/base/blockIPAddress`)
 - **File**: `cyberpanel/baseTemplate/views.py`
 - **Method**: POST
-- **Authentication**: Admin-only with CyberPanel addons
+- **Authentication**: Admin-only
 - **Functionality**:
   - Validates IP address format
   - Verifies firewalld is active
@@ -51,8 +51,7 @@ This feature adds a convenient "Block IP" button directly in the CyberPanel dash
 
 ### Prerequisites
 1. CyberPanel with admin privileges
-2. CyberPanel addons enabled
-3. Active firewalld service
+2. Active firewalld service
 
 ### How to Use
 1. Navigate to **Dashboard** in CyberPanel
@@ -79,7 +78,7 @@ firewall-cmd --reload
 ## Security Considerations
 
 1. **Admin-Only Access**: Feature restricted to administrators
-2. **Premium Feature**: Requires CyberPanel addons
+2. **Community Fork Feature**: No add-on entitlement is required; administrator access is still required
 3. **Enhanced IP Validation**: Validates IP address format and prevents blocking private/reserved ranges
 4. **Command Injection Protection**: Uses subprocess with explicit argument lists
 5. **Timeout Protection**: Prevents hanging processes with configurable timeouts
@@ -153,7 +152,7 @@ Potential improvements for future versions:
 ### Common Issues
 
 1. **"Premium feature required" error**
-   - Ensure CyberPanel addons are enabled
+   - Confirm the community-free branch is installed and updated
    - Verify admin privileges
 
 2. **"Failed to block IP address" error**

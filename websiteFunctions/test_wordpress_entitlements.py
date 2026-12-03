@@ -91,8 +91,8 @@ class WordPressEntitlementTests(unittest.TestCase):
         for service in self.services.values():
             service.reset_mock()
         result = getattr(self.manager(), name)(userID=7, **kwargs)
-        self.acl.CheckForPremFeature.assert_called_once_with('wp-manager')
-        self.assertEqual(self.acl.mock_calls, [mock.call.CheckForPremFeature('wp-manager')])
+        self.acl.CheckForPremFeature.assert_called_once_with('community:wordpress-manager')
+        self.assertEqual(self.acl.mock_calls, [mock.call.CheckForPremFeature('community:wordpress-manager')])
         for service_name, service in self.services.items():
             if service_name != 'ACLManager':
                 self.assertEqual(service.mock_calls, [], service_name)
@@ -154,7 +154,7 @@ class WordPressEntitlementTests(unittest.TestCase):
         self.assertEqual(installer.call_args.args[0], 'wordpress')
         self.assertEqual(installer.call_args.args[1]['WPVersion'], '7.0.2')
         installer.return_value.start.assert_called_once_with()
-        self.acl.CheckForPremFeature.assert_called_once_with('wp-manager')
+        self.acl.CheckForPremFeature.assert_called_once_with('community:wordpress-manager')
 
     def test_paid_does_not_bypass_existing_site_ownership(self):
         self.prepare_paid(ownership=0)
@@ -181,7 +181,7 @@ class WordPressEntitlementTests(unittest.TestCase):
         result = self.manager().WPHome(SimpleNamespace(GET={}), 7, WPid=9)
         self.assertIs(result, expected)
         self.acl.checkOwnership.assert_called_once()
-        self.acl.CheckForPremFeature.assert_called_once_with('wp-manager')
+        self.acl.CheckForPremFeature.assert_called_once_with('community:wordpress-manager')
         self.services['requests'].post.assert_not_called()
         self.assertEqual(self.services['httpProc'].call_args.args[1], 'websiteFunctions/WPsiteHome.html')
 
@@ -195,7 +195,7 @@ class WordPressEntitlementTests(unittest.TestCase):
         result = self.ns['submitApplicationInstall'](cloud, SimpleNamespace(session={}))
         self.assertEqual(json.loads(result.content)['installStatus'], 0)
         self.services['ApplicationInstaller'].assert_not_called()
-        self.acl.CheckForPremFeature.assert_called_once_with('wp-manager')
+        self.acl.CheckForPremFeature.assert_called_once_with('community:wordpress-manager')
 
     def test_pricing_page_does_not_require_paid_access(self):
         expected = Response('pricing')
