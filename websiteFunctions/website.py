@@ -2155,7 +2155,7 @@ Require valid-user
                 else:
                     command = f'sudo -u {Vhuser} {FinalPHPPath} -d error_reporting=0 /usr/bin/wp maintenance-mode deactivate --skip-plugins --skip-themes --path={wpsite.path}'
             elif setting == 'lscache':
-                if value:
+                if str(value).strip().lower() in ('1', 'true', 'yes', 'on'):
                     installed, output = run_lscache_wp('plugin is-installed litespeed-cache', True)
                     if not installed:
                         installed, output = run_lscache_wp(
