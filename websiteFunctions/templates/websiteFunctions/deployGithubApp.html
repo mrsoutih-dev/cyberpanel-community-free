@@ -1,0 +1,90 @@
+{% extends "baseTemplate/index.html" %}
+{% load static i18n %}
+{% block module_scripts %}
+<script defer src="{% static 'websiteFunctions/websiteFunctions.js' %}?v={{ CP_VERSION }}"></script>
+<script defer src="{% static 'websiteFunctions/deployGithubApp.js' %}?v={{ CP_VERSION }}"></script>
+{% endblock %}
+{% block title %}{% trans "App Deployment - CyberPanel" %}{% endblock %}
+{% block content %}
+<div class="container" ng-controller="deployGithubApp">
+    <div id="page-title">
+        <h2>{% trans "App Deployment" %}</h2>
+        <p><span id="domainNamePage">{{ domainName }}</span></p>
+    </div>
+
+    <div class="row">
+        <div class="col-md-7">
+            <div class="panel">
+                <div class="panel-heading">
+                    <h3 class="panel-title">{% trans "Deploy from a public GitHub repository" %}</h3>
+                </div>
+                <div class="panel-body">
+                    <p>{% trans "The repository is cloned into a new folder under this site's document-root/apps directory. Existing folders are never overwritten." %}</p>
+                    <div class="form-group">
+                        <label for="community-app-repository">{% trans "GitHub repository URL" %}</label>
+                        <input id="community-app-repository" class="form-control" type="url"
+                               ng-model="repositoryUrl" placeholder="https://github.com/owner/project" autocomplete="url">
+                    </div>
+                    <div class="form-group">
+                        <label for="community-app-branch">{% trans "Branch" %}</label>
+                        <input id="community-app-branch" class="form-control" type="text"
+                               ng-model="branch" maxlength="128" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label for="community-app-name">{% trans "App folder name" %}</label>
+                        <input id="community-app-name" class="form-control" type="text"
+                               ng-model="appSlug" maxlength="48" autocomplete="off">
+                        <p class="help-block">{{ documentRoot }}/apps/{$ appSlug $}/</p>
+                    </div>
+
+                    <button class="btn btn-primary" type="button" ng-click="deploy()" ng-disabled="deploying">
+                        <i class="fas fa-cloud-arrow-down"></i> {% trans "Deploy App" %}
+                    </button>
+                    <a class="btn btn-default" href="{{ gitManagerURL }}">{% trans "Git Deployment" %}</a>
+
+                    <div class="alert alert-info" style="margin-top:18px;">
+                        {% trans "This publishes ready-to-serve static and PHP files. It does not execute build scripts or start Node.js and Python services. Use Docker or a configured runtime for those applications." %}
+                    </div>
+                    <p><a href="{% url 'ListDockerSites' %}">{% trans "Open Docker applications" %}</a></p>
+
+                    <div class="alert alert-warning" ng-show="deployError" role="alert">
+                        {$ errorMessage $}
+                    </div>
+                    <div ng-show="deploying" style="margin-top:18px;">
+                        <p>{$ progressMessage $}</p>
+                        <div class="progress">
+                            <div class="progress-bar progress-bar-striped active" role="progressbar"
+                                 ng-style="{'width': progress + '%'}" aria-valuemin="0" aria-valuemax="100">
+                                {$ progress $}%
+                            </div>
+                        </div>
+                    </div>
+                    <div class="alert alert-success" ng-show="deploySuccess" role="status">
+                        {% trans "Application files were deployed." %}
+                        <a ng-href="{$ appURL $}" target="_blank" rel="noopener">{$ appURL $}</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="panel">
+                <div class="panel-heading">
+                    <h3 class="panel-title">{% trans "Upload with File Manager" %}</h3>
+                </div>
+                <div class="panel-body">
+                    <ol>
+                        <li>{% trans "Open File Manager and create apps/<app-name> inside this site's document root." %}</li>
+                        <li>{% trans "Upload the app files or a ZIP archive, then extract it into that folder." %}</li>
+                        <li>{% trans "Place index.html or index.php at the top of the app folder." %}</li>
+                    </ol>
+                    <p><strong>{% trans "Public URL format:" %}</strong> https://{{ domainName }}/apps/&lt;app-name&gt;/</p>
+                    <a class="btn btn-default" href="{{ fileManagerURL }}">
+                        <i class="fas fa-folder-open"></i> {% trans "Open File Manager" %}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1430,6 +1430,13 @@
                         </div>
 
                         <div class="col-md-4">
+                            <a href="{% url 'deployGithubApp' childDomain %}" target="_blank" title="{% trans 'Deploy a custom app' %}">
+                                <i class="fas fa-rocket" style="font-size: 45px; color: #f58200;"></i>
+                                <span class="h4">{% trans "Deploy App" %}</span>
+                            </a>
+                        </div>
+
+                        <div class="col-md-4">
                             <a href="{$ installPrestaURL $}" target="_blank" title="{% trans 'Install Prestashop' %}">
                                 <i class="fas fa-shopping-cart" style="font-size: 45px; color: var(--accent-color, #ec4899);"></i>
                                 <span class="h4">{% trans "Prestashop" %}</span>

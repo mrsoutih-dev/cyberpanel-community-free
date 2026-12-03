@@ -3877,7 +3877,11 @@ passdb {
 
             # Clone the new repository directly to CyberCP
             Upgrade.stdOut("Cloning fresh CyberPanel repository...")
-            command = 'git clone https://github.com/usmannasir/cyberpanel CyberCP'
+            if os.environ.get('CYBERPANEL_COMMUNITY_MODE') == '1':
+                repository_url = 'https://github.com/mrsoutih-dev/cyberpanel-community-free.git'
+            else:
+                repository_url = 'https://github.com/usmannasir/cyberpanel.git'
+            command = 'git clone %s CyberCP' % shlex.quote(repository_url)
             if not Upgrade.executioner(command, command, 1):
                 # Try to restore backup if clone fails
                 Upgrade.stdOut("Clone failed, attempting to restore backup...")
@@ -5195,7 +5199,20 @@ pm.max_spare_servers = 3
             if os.path.exists('httpd_config.xml'):
                 os.remove('httpd_config.xml')
 
-            command = 'wget https://raw.githubusercontent.com/usmannasir/cyberpanel/stable/install/litespeed/httpd_config.xml'
+            if os.environ.get('CYBERPANEL_COMMUNITY_MODE') == '1':
+                community_branch = os.environ.get(
+                    'CYBERPANEL_COMMUNITY_BRANCH', 'community-free-addons')
+                config_url = (
+                    'https://raw.githubusercontent.com/mrsoutih-dev/'
+                    'cyberpanel-community-free/%s/install/litespeed/httpd_config.xml'
+                    % community_branch
+                )
+            else:
+                config_url = (
+                    'https://raw.githubusercontent.com/usmannasir/'
+                    'cyberpanel/stable/install/litespeed/httpd_config.xml'
+                )
+            command = 'wget %s' % shlex.quote(config_url)
             Upgrade.executioner(command, command, 0)
             # os.remove('/usr/local/lsws/conf/httpd_config.xml')
             # shutil.copy('httpd_config.xml', '/usr/local/lsws/conf/httpd_config.xml')

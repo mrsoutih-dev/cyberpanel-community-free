@@ -3,7 +3,9 @@ import argparse
 import json
 import os, sys
 import shutil
+import shlex
 import time
+import re
 from io import StringIO
 
 sys.path.append('/usr/local/CyberCP')
@@ -36,6 +38,13 @@ from plogical.wordpressInstallerUtilities import (
     build_wordpress_core_install_command,
     directory_allows_install,
     wordpress_php_change_required,
+)
+from plogical.appDeployment import (
+    AppDeploymentError,
+    deployment_status_path,
+    normalize_public_github_url,
+    validate_app_slug,
+    validate_git_branch,
 )
 from random import randint
 import hashlib
@@ -101,13 +110,162 @@ class ApplicationInstaller(multi.Thread):
                 self.UpgradeCP()
             elif self.installApp == 'StartOCRestore':
                 self.StartOCRestore()
+            elif self.installApp == 'DeployGithubApp':
+                self.DeployGithubApp()
 
         except BaseException as msg:
             logging.writeToFile(str(msg) + ' [ApplicationInstaller.run]')
 
     def UpgradeCP(self):
-        command = f'/usr/local/CyberPanel/bin/python /usr/local/CyberCP/plogical/upgrade.py "SoftUpgrade,{self.data["branchSelect"]}"'
+        command = '/bin/bash /usr/local/CyberCP/communityPreUpgrade.sh'
         ProcessUtilities.executioner(command)
+
+    def _writeAppDeploymentStatus(self, statusPath, state, progress, message,
+                                  error='', url=''):
+        status = {
+            'state': state,
+            'progress': int(progress),
+            'message': str(message)[:300],
+            'error': str(error)[:700],
+            'url': str(url)[:500],
+        }
+        temporary_path = statusPath + '.tmp'
+        descriptor = os.open(
+            temporary_path,
+            os.O_WRONLY | os.O_CREAT | os.O_TRUNC,
+            0o600,
+        )
+        with os.fdopen(descriptor, 'w', encoding='utf-8') as status_file:
+            json.dump(status, status_file)
+        os.chmod(temporary_path, 0o600)
+        os.replace(temporary_path, statusPath)
+
+    def DeployGithubApp(self):
+        statusPath = None
+        targetPath = None
+        externalApp = None
+        try:
+            domain = self.data['domain']
+            statusToken = self.data['statusToken']
+            statusPath = deployment_status_path(domain, statusToken)
+            repositoryURL = normalize_public_github_url(self.data['repositoryUrl'])
+            branch = validate_git_branch(self.data['branch'])
+            appSlug = validate_app_slug(self.data['appSlug'])
+
+            website = Websites.objects.filter(domain=domain).first()
+            if website:
+                documentRoot = '/home/%s/public_html' % domain
+                externalApp = website.externalApp
+            else:
+                childDomain = ChildDomains.objects.filter(domain=domain).select_related('master').first()
+                if childDomain is None:
+                    raise AppDeploymentError('The selected website no longer exists.')
+                documentRoot = childDomain.path
+                externalApp = childDomain.master.externalApp
+
+            if (not isinstance(externalApp, str)
+                    or not re.fullmatch(r'[a-z_][a-z0-9_-]{0,31}', externalApp)):
+                raise AppDeploymentError('CyberPanel could not determine this website’s system user.')
+
+            try:
+                import pwd
+                pwd.getpwnam(externalApp)
+            except KeyError:
+                raise AppDeploymentError('The website’s system user is not available on this server.')
+
+            documentRoot = os.path.realpath(documentRoot)
+            if (not documentRoot.startswith('/home/')
+                    or not os.path.isdir(documentRoot)):
+                raise AppDeploymentError('The website document root is unavailable.')
+
+            appsRoot = os.path.join(documentRoot, 'apps')
+            if os.path.lexists(appsRoot) and (
+                    os.path.islink(appsRoot) or not os.path.isdir(appsRoot)):
+                raise AppDeploymentError('The apps folder must be a real directory, not a file or symbolic link.')
+
+            if not os.path.exists(appsRoot):
+                mkdirCommand = 'mkdir -p -- %s' % shlex.quote(appsRoot)
+                madeDirectory, output = ProcessUtilities.outputExecutioner(
+                    mkdirCommand, externalApp, True, None, True)
+                if madeDirectory != 1:
+                    raise AppDeploymentError('Could not create the apps folder: %s' % output)
+
+            appsRoot = os.path.realpath(appsRoot)
+            if os.path.commonpath([documentRoot, appsRoot]) != documentRoot:
+                raise AppDeploymentError('The apps folder must remain inside the website document root.')
+
+            targetPath = os.path.join(appsRoot, appSlug)
+            if os.path.lexists(targetPath):
+                raise AppDeploymentError(
+                    'That app folder already exists. Choose another name or use File Manager to update its files.')
+
+            self._writeAppDeploymentStatus(
+                statusPath, 'running', 10, 'Connecting to GitHub and cloning the repository.')
+            cloneCommand = (
+                'env GIT_TERMINAL_PROMPT=0 timeout 300 git clone --quiet '
+                '--depth 1 --single-branch --branch %s -- %s %s'
+            ) % (
+                shlex.quote(branch),
+                shlex.quote(repositoryURL),
+                shlex.quote(targetPath),
+            )
+            cloneStatus, cloneOutput = ProcessUtilities.outputExecutioner(
+                cloneCommand, externalApp, True, None, True)
+            if cloneStatus != 1:
+                raise AppDeploymentError(
+                    'GitHub clone failed. Confirm the repository is public and the branch exists. %s'
+                    % cloneOutput
+                )
+
+            realTarget = os.path.realpath(targetPath)
+            if (os.path.islink(targetPath)
+                    or os.path.commonpath([appsRoot, realTarget]) != appsRoot):
+                raise AppDeploymentError('The deployed folder did not remain inside the website directory.')
+
+            # Git metadata is not needed to serve the app and should not be
+            # reachable from the public document root.
+            gitMetadata = os.path.join(realTarget, '.git')
+            removeGitMetadata, removeOutput = ProcessUtilities.outputExecutioner(
+                'rm -rf -- %s' % shlex.quote(gitMetadata), externalApp, True, None, True)
+            if removeGitMetadata != 1:
+                raise AppDeploymentError('Could not remove Git metadata from the public app folder. %s' % removeOutput)
+
+            # Do not publish repository symlinks that could point outside the
+            # website's app folder and expose server files through the web root.
+            for currentRoot, directories, files in os.walk(realTarget, followlinks=False):
+                for entry in directories + files:
+                    if os.path.islink(os.path.join(currentRoot, entry)):
+                        raise AppDeploymentError(
+                            'This repository contains symbolic links. Remove them before deploying it publicly.')
+
+            if not any(os.path.isfile(os.path.join(realTarget, entry))
+                       for entry in ('index.html', 'index.php')):
+                raise AppDeploymentError(
+                    'The repository has no top-level index.html or index.php. Deploy its ready-to-serve files or build output with File Manager.')
+
+            appURL = '//%s/apps/%s/' % (domain, appSlug)
+            self._writeAppDeploymentStatus(
+                statusPath, 'success', 100, 'Application files were deployed.', url=appURL)
+        except BaseException as error:
+            if targetPath and externalApp and os.path.lexists(targetPath):
+                try:
+                    realAppsRoot = os.path.realpath(os.path.dirname(targetPath))
+                    realTarget = os.path.realpath(targetPath)
+                    if (not os.path.islink(targetPath)
+                            and os.path.commonpath([realAppsRoot, realTarget]) == realAppsRoot):
+                        removeCommand = 'rm -rf -- %s' % shlex.quote(targetPath)
+                        ProcessUtilities.outputExecutioner(
+                            removeCommand, externalApp, True, None, True)
+                except BaseException:
+                    pass
+            if statusPath:
+                try:
+                    self._writeAppDeploymentStatus(
+                        statusPath, 'failed', 0, 'Application deployment failed.', error=str(error))
+                except BaseException as statusError:
+                    logging.writeToFile(
+                        '%s [ApplicationInstaller.DeployGithubApp.status]' % str(statusError))
+            logging.writeToFile('%s [ApplicationInstaller.DeployGithubApp]' % str(error))
 
     @staticmethod
     def setupComposer():

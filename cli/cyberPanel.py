@@ -1332,6 +1332,15 @@ def main():
         command = '/usr/bin/cyberpanel_utility'
         ProcessUtilities.executioner(command)
     elif args.function == 'upgrade' or args.function == 'update':
+        community_bootstrap = '/usr/local/CyberCP/communityPreUpgrade.sh'
+        community_updater = '/usr/local/bin/cyberpanel-community-update'
+        if os.path.isfile(community_bootstrap):
+            ProcessUtilities.executioner('/bin/bash ' + community_bootstrap)
+            return
+        if os.path.isfile(community_updater):
+            ProcessUtilities.executioner(community_updater)
+            return
+
         if not os.path.exists('/usr/bin/cyberpanel_utility'):
             command = 'wget -q -O /usr/bin/cyberpanel_utility https://cyberpanel.sh/misc/cyberpanel_utility.sh'
             ProcessUtilities.executioner(command)

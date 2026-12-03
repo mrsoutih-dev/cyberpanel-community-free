@@ -1494,6 +1494,33 @@ def setupGitRepo(request):
         return redirect(loadLoginPage)
 
 
+def deployGithubApp(request, domain):
+    try:
+        userID = request.session['userID']
+        wm = WebsiteManager(domain)
+        return wm.deployGithubApp(request, userID)
+    except KeyError:
+        return redirect(loadLoginPage)
+
+
+def startGithubAppDeployment(request):
+    try:
+        userID = request.session['userID']
+        wm = WebsiteManager()
+        return wm.startGithubAppDeployment(userID, json.loads(request.body))
+    except KeyError:
+        return redirect(loadLoginPage)
+
+
+def githubAppDeploymentStatus(request):
+    try:
+        userID = request.session['userID']
+        wm = WebsiteManager()
+        return wm.githubAppDeploymentStatus(userID, json.loads(request.body))
+    except KeyError:
+        return redirect(loadLoginPage)
+
+
 @csrf_exempt
 def gitNotify(request, domain):
     try:

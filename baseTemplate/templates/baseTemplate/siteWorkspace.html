@@ -56,6 +56,7 @@
         <div class="cp-tab-panel" data-panel="files">
             <div class="cp-tile-grid">
                 <a class="cp-tile" href="/filemanager/{{ domain }}"><span class="cp-tile-ic"><i class="fas fa-folder-open"></i></span><span><div class="cp-tile-title">{% trans "File Manager" %}</div><div class="cp-tile-sub">{% trans "Browse, upload and edit files" %}</div></span></a>
+                <a class="cp-tile" href="{% url 'deployGithubApp' domain %}"><span class="cp-tile-ic"><i class="fas fa-rocket"></i></span><span><div class="cp-tile-title">{% trans "App Deployment" %}</div><div class="cp-tile-sub">{% trans "Publish from GitHub or File Manager" %}</div></span></a>
                 <a class="cp-tile" href="{% url 'sshAccess' domain %}"><span class="cp-tile-ic"><i class="fas fa-terminal"></i></span><span><div class="cp-tile-title">{% trans "SSH Access" %}</div><div class="cp-tile-sub">{% trans "Keys & web terminal" %}</div></span></a>
                 <a class="cp-tile" href="{% url 'listFTPAccounts' %}"><span class="cp-tile-ic"><i class="fas fa-folder"></i></span><span><div class="cp-tile-title">{% trans "FTP Accounts" %}</div><div class="cp-tile-sub">{% trans "Manage FTP access" %}</div></span></a>
             </div>

@@ -117,11 +117,18 @@ sh <(curl https://cyberpanel.net/install.sh || wget -O - https://cyberpanel.net/
 
 ## 📊 Upgrading CyberPanel
 
-Upgrade your CyberPanel installation using:
+Update an existing installation of this community fork without uninstalling the panel:
 
 ```bash
-sh <(curl https://raw.githubusercontent.com/usmannasir/cyberpanel/stable/preUpgrade.sh || wget -O - https://raw.githubusercontent.com/usmannasir/cyberpanel/stable/preUpgrade.sh)
+sudo curl -fsSL https://raw.githubusercontent.com/mrsoutih-dev/cyberpanel-community-free/community-free-addons/communityPreUpgrade.sh -o /root/communityPreUpgrade.sh
+sudo bash /root/communityPreUpgrade.sh
 ```
+
+This uses CyberPanel's in-place upgrade process and selects the community fork's `community-free-addons` branch. It preserves the existing server installation and website data. Read [the community upgrade guide](guides/COMMUNITY_FORK_UPGRADE.md) before upgrading a production server.
+
+The first run installs `/usr/local/bin/cyberpanel-community-update` for future updates. Run it later with `sudo cyberpanel-community-update`.
+
+To publish a ready-to-serve static or PHP application, open a site's **App Deployment** page and provide a public GitHub repository, or use the site's File Manager to upload or extract the application under `public_html/apps/<app-name>`. Node.js and Python services need a runtime or container configuration and are not started by this source publisher.
 
 ---
 

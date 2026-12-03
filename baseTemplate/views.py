@@ -45,52 +45,27 @@ def renderBase(request):
 
 @ensure_csrf_cookie
 def versionManagement(request):
-    getVersion = requests.get('https://cyberpanel.net/version.txt')
-    latest = getVersion.json()
-    latestVersion = latest['version']
-    latestBuild = latest['build']
-
-    currentVersion = VERSION
-    currentBuild = str(BUILD)
-
-    u = "https://api.github.com/repos/usmannasir/cyberpanel/commits?sha=v%s.%s" % (latestVersion, latestBuild)
-    logging.writeToFile(u)
-    r = requests.get(u)
-    latestcomit = r.json()[0]['sha']
-
-    command = "git -C /usr/local/CyberCP/ rev-parse HEAD"
-    output = ProcessUtilities.outputExecutioner(command)
-
-    Currentcomt = output.rstrip("\n")
-    notechk = True
-
-    if Currentcomt == latestcomit:
-        notechk = False
-
-    template = 'baseTemplate/versionManagment.html'
-    finalData = {'build': currentBuild, 'currentVersion': currentVersion, 'latestVersion': latestVersion,
-                 'latestBuild': latestBuild, 'latestcomit': latestcomit, "Currentcomt": Currentcomt,
-                 "Notecheck": notechk}
-
-    proc = httpProc(request, template, finalData, 'versionManagement')
-    return proc.render()
+    return _renderCommunityVersionManagement(request)
 
 
 @ensure_csrf_cookie
 def upgrade_cyberpanel(request):
     if request.method == 'POST':
         try:
-            upgrade_command = 'sh <(curl https://raw.githubusercontent.com/usmannasir/cyberpanel/stable/preUpgrade.sh || wget -O - https://raw.githubusercontent.com/usmannasir/cyberpanel/stable/preUpgrade.sh)'
-            result = subprocess.run(upgrade_command, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                    universal_newlines=True)
-
-            if result.returncode == 0:
-                response_data = {'success': True, 'message': 'CyberPanel upgrade completed successfully.'}
-            else:
-                response_data = {'success': False,
-                                 'message': 'CyberPanel upgrade failed. Error output: ' + result.stderr}
-        except Exception as e:
-            response_data = {'success': False, 'message': 'An error occurred during the upgrade: ' + str(e)}
+            userID = request.session['userID']
+            currentACL = ACLManager.loadedACL(userID)
+            if currentACL['admin'] != 1:
+                return ACLManager.loadErrorJson('upgrade', 0)
+            if os.path.lexists('/etc/csf'):
+                from cyberpanel_firewall_migration import CSF_UPGRADE_MESSAGE
+                return HttpResponse(json.dumps({'upgrade': 0, 'error_message': CSF_UPGRADE_MESSAGE}))
+            from plogical.applicationInstaller import ApplicationInstaller
+            ApplicationInstaller('UpgradeCP', {'branchSelect': 'community-free-addons'}).start()
+            return HttpResponse(json.dumps({'upgrade': 1, 'message': 'Community update started.'}))
+        except KeyError:
+            return HttpResponse(json.dumps({'upgrade': 0, 'error_message': 'Please log in again.'}))
+        except BaseException as error:
+            return HttpResponse(json.dumps({'upgrade': 0, 'error_message': str(error)}))
 
 
 def getAdminStatus(request):
@@ -260,38 +235,33 @@ def getLoadAverage(request):
 
 @ensure_csrf_cookie
 def versionManagment(request):
-    ## Get latest version
+    return _renderCommunityVersionManagement(request)
 
-    getVersion = requests.get('https://cyberpanel.net/version.txt')
-    latest = getVersion.json()
-    latestVersion = latest['version']
-    latestBuild = latest['build']
 
-    ## Get local version
+def _renderCommunityVersionManagement(request):
+    command = 'git -C /usr/local/CyberCP rev-parse HEAD'
+    currentCommit = ProcessUtilities.outputExecutioner(command).strip()
+    latestCommit = ''
+    try:
+        response = requests.get(
+            'https://api.github.com/repos/mrsoutih-dev/cyberpanel-community-free/commits/community-free-addons',
+            timeout=(3.05, 10),
+        )
+        response.raise_for_status()
+        latestCommit = response.json().get('sha', '')
+    except (requests.RequestException, ValueError, AttributeError):
+        latestCommit = ''
 
-    currentVersion = VERSION
-    currentBuild = str(BUILD)
-
-    u = "https://api.github.com/repos/usmannasir/cyberpanel/commits?sha=v%s.%s" % (latestVersion, latestBuild)
-    logging.CyberCPLogFileWriter.writeToFile(u)
-    r = requests.get(u)
-    latestcomit = r.json()[0]['sha']
-
-    command = "git -C /usr/local/CyberCP/ rev-parse HEAD"
-    output = ProcessUtilities.outputExecutioner(command)
-
-    Currentcomt = output.rstrip("\n")
-    notechk = True
-
-    if (Currentcomt == latestcomit):
-        notechk = False
-
-    template = 'baseTemplate/versionManagment.html'
-    finalData = {'build': currentBuild, 'currentVersion': currentVersion, 'latestVersion': latestVersion,
-                 'latestBuild': latestBuild, 'latestcomit': latestcomit, "Currentcomt": Currentcomt,
-                 "Notecheck": notechk}
-
-    proc = httpProc(request, template, finalData, 'versionManagement')
+    finalData = {
+        'build': str(BUILD),
+        'currentVersion': VERSION,
+        'latestVersion': 'Community fork',
+        'latestBuild': 'community-free-addons',
+        'latestcomit': latestCommit or 'Unavailable',
+        'Currentcomt': currentCommit or 'Unavailable',
+        'Notecheck': bool(latestCommit and currentCommit and latestCommit != currentCommit),
+    }
+    proc = httpProc(request, 'baseTemplate/versionManagment.html', finalData, 'versionManagement')
     return proc.render()
 
 
@@ -381,10 +351,8 @@ def upgradeVersion(request):
     try:
 
         vers = version.objects.get(pk=1)
-        getVersion = requests.get('https://cyberpanel.net/version.txt')
-        latest = getVersion.json()
-        vers.currentVersion = latest['version']
-        vers.build = latest['build']
+        vers.currentVersion = VERSION
+        vers.build = BUILD
         vers.save()
         return HttpResponse("Version upgrade OK.")
     except BaseException as msg:

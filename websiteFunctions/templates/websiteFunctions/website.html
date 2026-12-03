@@ -2477,6 +2477,22 @@
                         {% trans "Setup Git" %}
                     </div>
                 </a>
+
+                <a href="{% url 'deployGithubApp' domain %}" class="app-card git">
+                    <div class="app-icon-wrapper">
+                        <i class="fas fa-rocket" style="font-size: 40px; color: #f58200;"></i>
+                    </div>
+                    <h3 class="app-name">{% trans "Custom App" %}</h3>
+                    <p class="app-description">{% trans "Publish a static or PHP app from GitHub or File Manager" %}</p>
+                    <div class="app-features">
+                        <span class="feature-tag">GitHub</span>
+                        <span class="feature-tag">File Manager</span>
+                    </div>
+                    <div class="install-btn">
+                        <i class="fas fa-cloud-arrow-down"></i>
+                        {% trans "Deploy App" %}
+                    </div>
+                </a>
                 
                 <!-- PrestaShop Card -->
                 <a href="{$ installPrestaURL $}" class="app-card prestashop">

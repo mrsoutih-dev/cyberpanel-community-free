@@ -59,14 +59,19 @@ parse_panel_version() {
   [[ "$Panel_Version" =~ ^[0-9]+\.[0-9]+$ && "$Panel_Build" =~ ^[0-9]+$ ]]
 }
 
-Temp_Value=$(curl --silent --max-time 30 -4 https://cyberpanel.net/version.txt)
-if ! parse_panel_version "$Temp_Value"; then
-  echo -e "\nUnable to fetch a valid CyberPanel version."
-  echo -e "\nPlease try again in a few moments."
-  exit 1
+if [[ "${CYBERPANEL_COMMUNITY_MODE:-0}" = "1" ]]; then
+  # Community updates always come from this fork's maintained branch. Never
+  # infer a community branch from cyberpanel.net's upstream release number.
+  Branch_Name="${CYBERPANEL_COMMUNITY_BRANCH:-community-free-addons}"
+else
+  Temp_Value=$(curl --silent --max-time 30 -4 https://cyberpanel.net/version.txt)
+  if ! parse_panel_version "$Temp_Value"; then
+    echo -e "\nUnable to fetch a valid CyberPanel version."
+    echo -e "\nPlease try again in a few moments."
+    exit 1
+  fi
+  Branch_Name="v${Panel_Version}.${Panel_Build}"
 fi
-
-Branch_Name="v${Panel_Version}.${Panel_Build}"
 Base_Number="1.9.3"
 
 Git_User=""
@@ -352,7 +357,11 @@ fi
 }
 
 Pre_Upgrade_Setup_Git_URL() {
-  if [[ $Server_Country != "CN" ]] ; then
+  if [[ "${CYBERPANEL_COMMUNITY_MODE:-0}" = "1" ]]; then
+    Git_User="mrsoutih-dev"
+    Git_Content_URL="https://raw.githubusercontent.com/${Git_User}/cyberpanel-community-free"
+    Git_Clone_URL="https://github.com/${Git_User}/cyberpanel-community-free.git"
+  elif [[ $Server_Country != "CN" ]] ; then
     Git_User="usmannasir"
     Git_Content_URL="https://raw.githubusercontent.com/${Git_User}/cyberpanel"
     Git_Clone_URL="https://github.com/${Git_User}/cyberpanel.git"
@@ -813,7 +822,7 @@ if [ $CYBERCP_MISSING -eq 1 ]; then
     cd /usr/local
     rm -rf CyberCP_recovery_tmp
     
-    if git clone https://github.com/usmannasir/cyberpanel CyberCP_recovery_tmp; then
+    if git clone "$Git_Clone_URL" CyberCP_recovery_tmp; then
         echo -e "[$(date +"%Y-%m-%d %H:%M:%S")] Repository cloned successfully for recovery" | tee -a /var/log/cyberpanel_upgrade_debug.log
         
         # Checkout the appropriate branch
@@ -1017,7 +1026,7 @@ if grep -q '^from cyberpanel_firewall_migration import ' upgrade.py; then
   Download_Upgrade_Source "cyberpanel_firewall_migration.py" "cyberpanel_firewall_migration.py" "^CSF_UPGRADE_MESSAGE" || exit 1
 fi
 
-if [[ "$Server_Country" = "CN" ]] ; then
+if [[ "$Server_Country" = "CN" && "${CYBERPANEL_COMMUNITY_MODE:-0}" != "1" ]] ; then
   sed -i 's|git clone https://github.com/usmannasir/cyberpanel|echo git cloned|g' upgrade.py
 
   Retry_Command "git clone ${Git_Clone_URL}"
@@ -1031,7 +1040,11 @@ fi
 }
 
 Pre_Upgrade_Setup_Git_URL() {
-if [[ $Server_Country != "CN" ]] ; then
+if [[ "${CYBERPANEL_COMMUNITY_MODE:-0}" = "1" ]]; then
+  Git_User="mrsoutih-dev"
+  Git_Content_URL="https://raw.githubusercontent.com/${Git_User}/cyberpanel-community-free"
+  Git_Clone_URL="https://github.com/${Git_User}/cyberpanel-community-free.git"
+elif [[ $Server_Country != "CN" ]] ; then
   Git_User="usmannasir"
   Git_Content_URL="https://raw.githubusercontent.com/${Git_User}/cyberpanel"
   Git_Clone_URL="https://github.com/${Git_User}/cyberpanel.git"
@@ -1630,15 +1643,17 @@ Check_OS
 
 Check_Provider
 
-Check_Argument "$@"
+if [[ "${CYBERPANEL_COMMUNITY_MODE:-0}" != "1" ]]; then
+  Check_Argument "$@"
+fi
 
-if [[ "$*" != *"--branch "* ]] && [[ "$*" != *"-b "* ]] ; then
+if [[ "${CYBERPANEL_COMMUNITY_MODE:-0}" != "1" && "$*" != *"--branch "* && "$*" != *"-b "* ]] ; then
   Pre_Upgrade_Branch_Input
 fi
 
-Pre_Upgrade_Setup_Repository
-
 Pre_Upgrade_Setup_Git_URL
+
+Pre_Upgrade_Setup_Repository
 
 Pre_Upgrade_Required_Components
 

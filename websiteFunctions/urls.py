@@ -133,6 +133,9 @@ urlpatterns = [
     # Git
     path('<domain>/setupGit', views.setupGit, name='setupGit'),
     path('setupGitRepo', views.setupGitRepo, name='setupGitRepo'),
+    path('<domain>/deployApp', views.deployGithubApp, name='deployGithubApp'),
+    path('deployGithubAppStart', views.startGithubAppDeployment, name='startGithubAppDeployment'),
+    path('deployGithubAppStatus', views.githubAppDeploymentStatus, name='githubAppDeploymentStatus'),
 
     # Set up SSH Access
     path('<domain>/sshAccess', views.sshAccess, name='sshAccess'),

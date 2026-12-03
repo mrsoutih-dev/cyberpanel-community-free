@@ -22,6 +22,7 @@ from websiteFunctions.models import Websites, ChildDomains, GitLogs, wpplugins, 
 from plogical.virtualHostUtilities import virtualHostUtilities
 import subprocess
 import shlex
+import secrets
 from plogical.installUtilities import installUtilities
 from django.shortcuts import HttpResponse, render, redirect
 from loginSystem.models import Administrator, ACL
@@ -35,6 +36,13 @@ from plogical.childDomain import ChildDomainManager
 from math import ceil
 from plogical.alias import AliasManager
 from plogical.applicationInstaller import ApplicationInstaller
+from plogical.appDeployment import (
+    AppDeploymentError,
+    deployment_status_path,
+    normalize_public_github_url,
+    validate_app_slug,
+    validate_git_branch,
+)
 from plogical import hashPassword, randomPassword
 from emailMarketing.emACL import emACL
 from plogical.processUtilities import ProcessUtilities
@@ -5010,6 +5018,92 @@ StrictHostKeyChecking no
         proc = httpProc(request, 'websiteFunctions/setupGit.html',
                         {'domainName': self.domain, 'deploymentKey': deploymentKey, 'installed': 0})
         return proc.render()
+
+    @staticmethod
+    def appDeploymentSiteContext(domain):
+        website = Websites.objects.filter(domain=domain).first()
+        if website:
+            return '/home/%s/public_html' % domain, website.externalApp
+
+        childDomain = ChildDomains.objects.filter(domain=domain).select_related('master').first()
+        if childDomain is None:
+            raise AppDeploymentError('The selected website does not exist.')
+        return childDomain.path, childDomain.master.externalApp
+
+    def deployGithubApp(self, request=None, userID=None):
+        try:
+            currentACL = ACLManager.loadedACL(userID)
+            admin = Administrator.objects.get(pk=userID)
+            if ACLManager.checkOwnership(self.domain, admin, currentACL) != 1:
+                return ACLManager.loadError()
+
+            documentRoot, _externalApp = self.appDeploymentSiteContext(self.domain)
+            proc = httpProc(
+                request,
+                'websiteFunctions/deployGithubApp.html',
+                {
+                    'domainName': self.domain,
+                    'documentRoot': documentRoot,
+                    'fileManagerURL': '/filemanager/%s' % self.domain,
+                    'gitManagerURL': '/websites/%s/manageGIT' % self.domain,
+                },
+            )
+            return proc.render()
+        except BaseException as error:
+            return ACLManager.loadError()
+
+    def startGithubAppDeployment(self, userID=None, data=None):
+        try:
+            currentACL = ACLManager.loadedACL(userID)
+            admin = Administrator.objects.get(pk=userID)
+            domain = data.get('domain')
+            if not domain or ACLManager.checkOwnership(domain, admin, currentACL) != 1:
+                return ACLManager.loadErrorJson('status', 0)
+
+            repositoryURL = normalize_public_github_url(data.get('repositoryUrl'))
+            branch = validate_git_branch(data.get('branch'))
+            appSlug = validate_app_slug(data.get('appSlug'))
+            self.appDeploymentSiteContext(domain)
+
+            statusToken = secrets.token_hex(16)
+            extraArgs = {
+                'domain': domain,
+                'repositoryUrl': repositoryURL,
+                'branch': branch,
+                'appSlug': appSlug,
+                'statusToken': statusToken,
+            }
+            ApplicationInstaller('DeployGithubApp', extraArgs).start()
+            return HttpResponse(json.dumps({'status': 1, 'statusToken': statusToken}))
+        except AppDeploymentError as error:
+            return HttpResponse(json.dumps({'status': 0, 'error_message': str(error)}))
+        except BaseException as error:
+            return HttpResponse(json.dumps({'status': 0, 'error_message': str(error)}))
+
+    def githubAppDeploymentStatus(self, userID=None, data=None):
+        try:
+            currentACL = ACLManager.loadedACL(userID)
+            admin = Administrator.objects.get(pk=userID)
+            domain = data.get('domain')
+            if not domain or ACLManager.checkOwnership(domain, admin, currentACL) != 1:
+                return ACLManager.loadErrorJson('status', 0)
+
+            statusPath = deployment_status_path(domain, data.get('statusToken'))
+            if not os.path.isfile(statusPath):
+                return HttpResponse(json.dumps({
+                    'status': 1, 'state': 'queued', 'progress': 0,
+                    'message': 'Waiting for deployment to start.',
+                }))
+
+            with open(statusPath, 'r', encoding='utf-8') as statusFile:
+                result = json.load(statusFile)
+            if result.get('state') in ('success', 'failed'):
+                os.unlink(statusPath)
+            return HttpResponse(json.dumps({'status': 1, **result}))
+        except AppDeploymentError as error:
+            return HttpResponse(json.dumps({'status': 0, 'error_message': str(error)}))
+        except BaseException as error:
+            return HttpResponse(json.dumps({'status': 0, 'error_message': str(error)}))
 
     def setupGitRepo(self, userID=None, data=None):
         try:
