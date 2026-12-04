@@ -30,6 +30,10 @@ Set_Default_Variables() {
 # Set to 1 when a required upgrade stage fails. A responding panel alone
 # cannot establish that source, dependencies and runtime work completed.
 UPGRADE_FAILED=0
+panel_name="CyberPanel"
+if [[ "${CYBERPANEL_COMMUNITY_MODE:-0}" = "1" ]]; then
+  panel_name="TajilPanel"
+fi
 
 # Clear old log files
 echo -e "Clearing old log files..."
@@ -39,12 +43,12 @@ rm -f /var/log/upgradeLogs.txt
 
 # Initialize new debug log
 echo -e "\n\n========================================" > /var/log/cyberpanel_upgrade_debug.log
-echo -e "[$(date +"%Y-%m-%d %H:%M:%S")] Starting CyberPanel Upgrade Script" >> /var/log/cyberpanel_upgrade_debug.log
+echo -e "[$(date +"%Y-%m-%d %H:%M:%S")] Starting ${panel_name} Upgrade Script" >> /var/log/cyberpanel_upgrade_debug.log
 echo -e "[$(date +"%Y-%m-%d %H:%M:%S")] Old log files have been cleared" >> /var/log/cyberpanel_upgrade_debug.log
 echo -e "========================================\n" >> /var/log/cyberpanel_upgrade_debug.log
 
 export LC_CTYPE=en_US.UTF-8
-echo -e "\nFetching latest data from CyberPanel server...\n"
+echo -e "\nFetching latest data from ${panel_name} server...\n"
 echo -e "This may take few seconds..."
 
 Server_Country="Unknown"
@@ -818,7 +822,7 @@ done
 
 # If essential directories are missing, perform recovery
 if [ $CYBERCP_MISSING -eq 1 ]; then
-    echo -e "[$(date +"%Y-%m-%d %H:%M:%S")] RECOVERY: CyberCP installation appears damaged or incomplete. Initiating recovery..." | tee -a /var/log/cyberpanel_upgrade_debug.log
+  echo -e "[$(date +"%Y-%m-%d %H:%M:%S")] RECOVERY: ${panel_name} installation appears damaged or incomplete. Initiating recovery..." | tee -a /var/log/cyberpanel_upgrade_debug.log
     
     # Backup any remaining configuration files if they exist
     if [ -f "/usr/local/CyberCP/CyberCP/settings.py" ]; then
@@ -827,7 +831,7 @@ if [ $CYBERCP_MISSING -eq 1 ]; then
     fi
     
     # Clone fresh CyberPanel repository
-    echo -e "[$(date +"%Y-%m-%d %H:%M:%S")] Cloning fresh CyberPanel repository for recovery..." | tee -a /var/log/cyberpanel_upgrade_debug.log
+    echo -e "[$(date +"%Y-%m-%d %H:%M:%S")] Cloning fresh ${panel_name} repository for recovery..." | tee -a /var/log/cyberpanel_upgrade_debug.log
     cd /usr/local
     rm -rf CyberCP_recovery_tmp
     
@@ -987,19 +991,19 @@ fi
 # shellcheck disable=SC1091
 . /usr/local/CyberPanel/bin/activate
 if ! /usr/local/CyberPanel/bin/python -m pip install --upgrade setuptools packaging; then
-  echo -e "[$(date +"%Y-%m-%d %H:%M:%S")] FATAL: Unable to prepare the CyberPanel upgrade environment" | tee -a /var/log/cyberpanel_upgrade_debug.log
+  echo -e "[$(date +"%Y-%m-%d %H:%M:%S")] FATAL: Unable to prepare the ${panel_name} upgrade environment" | tee -a /var/log/cyberpanel_upgrade_debug.log
   exit 1
 fi
 
 Download_Requirement || exit 1
 
 if ! /usr/local/CyberPanel/bin/python -m pip install --default-timeout=3600 --ignore-installed -r /usr/local/requirments.txt; then
-  echo -e "[$(date +"%Y-%m-%d %H:%M:%S")] FATAL: Unable to install CyberPanel upgrade requirements" | tee -a /var/log/cyberpanel_upgrade_debug.log
+  echo -e "[$(date +"%Y-%m-%d %H:%M:%S")] FATAL: Unable to install ${panel_name} upgrade requirements" | tee -a /var/log/cyberpanel_upgrade_debug.log
   exit 1
 fi
 
 if ! Validate_Python_Requirements /usr/local/CyberPanel/bin/python /usr/local/requirments.txt; then
-  echo -e "[$(date +"%Y-%m-%d %H:%M:%S")] FATAL: CyberPanel upgrade environment failed validation" | tee -a /var/log/cyberpanel_upgrade_debug.log
+  echo -e "[$(date +"%Y-%m-%d %H:%M:%S")] FATAL: ${panel_name} upgrade environment failed validation" | tee -a /var/log/cyberpanel_upgrade_debug.log
   exit 1
 fi
 

@@ -3849,7 +3849,8 @@ passdb {
 
             ## Always do a fresh clone for clean upgrade
             
-            Upgrade.stdOut("Performing clean upgrade by removing and re-cloning CyberPanel...")
+            panel_brand = 'TajilPanel' if os.environ.get('CYBERPANEL_COMMUNITY_MODE') == '1' else 'CyberPanel'
+            Upgrade.stdOut("Performing clean upgrade by removing and re-cloning %s..." % panel_brand)
             
             # Set git config first
             command = 'git config --global user.email "support@cyberpanel.net"'
@@ -3876,9 +3877,9 @@ passdb {
                     return 0, 'Failed to remove old CyberCP directory'
 
             # Clone the new repository directly to CyberCP
-            Upgrade.stdOut("Cloning fresh CyberPanel repository...")
+            Upgrade.stdOut("Cloning fresh %s repository..." % panel_brand)
             if os.environ.get('CYBERPANEL_COMMUNITY_MODE') == '1':
-                repository_url = 'https://github.com/mrsoutih-dev/cyberpanel-community-free.git'
+                repository_url = 'https://github.com/mrsoutih-dev/tajilpanel.git'
             else:
                 repository_url = 'https://github.com/usmannasir/cyberpanel.git'
             command = 'git clone %s CyberCP' % shlex.quote(repository_url)
@@ -3886,7 +3887,7 @@ passdb {
                 # Try to restore backup if clone fails
                 Upgrade.stdOut("Clone failed, attempting to restore backup...")
                 Upgrade.restoreCriticalFiles(backup_dir, backed_up_files)
-                return 0, 'Failed to clone CyberPanel repository'
+                return 0, 'Failed to clone %s repository' % panel_brand
             
             # Checkout the correct branch
             os.chdir('/usr/local/CyberCP')
@@ -5204,7 +5205,7 @@ pm.max_spare_servers = 3
                     'CYBERPANEL_COMMUNITY_BRANCH', 'community-free-addons')
                 config_url = (
                     'https://raw.githubusercontent.com/mrsoutih-dev/'
-                    'cyberpanel-community-free/%s/install/litespeed/httpd_config.xml'
+                    'tajilpanel/%s/install/litespeed/httpd_config.xml'
                     % community_branch
                 )
             else:

@@ -244,7 +244,7 @@ def _renderCommunityVersionManagement(request):
     latestCommit = ''
     try:
         response = requests.get(
-            'https://api.github.com/repos/mrsoutih-dev/cyberpanel-community-free/commits/community-free-addons',
+            'https://api.github.com/repos/mrsoutih-dev/tajilpanel/commits/community-free-addons',
             timeout=(3.05, 10),
         )
         response.raise_for_status()
@@ -255,8 +255,8 @@ def _renderCommunityVersionManagement(request):
     finalData = {
         'build': str(BUILD),
         'currentVersion': VERSION,
-        'latestVersion': 'Community fork',
-        'latestBuild': 'community-free-addons',
+        'latestVersion': 'TajilPanel',
+        'latestBuild': 'TajilPanel stable',
         'latestcomit': latestCommit or 'Unavailable',
         'Currentcomt': currentCommit or 'Unavailable',
         'Notecheck': bool(latestCommit and currentCommit and latestCommit != currentCommit),

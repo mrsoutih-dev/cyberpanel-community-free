@@ -9,47 +9,47 @@
 <script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@xterm/addon-fit@0.10.0/lib/addon-fit.js"></script>
 <style>
-    .zdp-terminal-page { max-width: 1180px; margin: 0 auto; padding: 24px; }
-    .zdp-terminal-card { overflow: hidden; border: 1px solid var(--border-color, #dce5ec); border-radius: 18px; background: var(--bg-secondary, #fff); box-shadow: 0 14px 36px rgba(11, 32, 45, .08); }
-    .zdp-terminal-head { display: flex; align-items: center; gap: 14px; padding: 22px 24px; border-bottom: 1px solid var(--border-color, #dce5ec); }
-    .zdp-terminal-icon { display: grid; width: 48px; height: 48px; flex: 0 0 48px; place-items: center; border-radius: 14px; background: linear-gradient(145deg, #18c7b0, #0875c9); color: #fff; font-size: 20px; }
-    .zdp-terminal-head h1 { margin: 0; color: var(--text-heading, #122b3a); font-size: 23px; font-weight: 750; }
-    .zdp-terminal-head p { margin: 5px 0 0; color: var(--text-secondary, #64748b); }
-    .zdp-terminal-body { padding: 24px; }
-    .zdp-terminal-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 16px; }
-    .zdp-terminal-controls label { display: block; margin-bottom: 6px; color: var(--text-heading, #122b3a); font-size: 13px; font-weight: 700; }
-    .zdp-terminal-controls select { min-width: min(340px, 100%); height: 42px; padding: 0 12px; border: 1px solid var(--border-color, #cbd5e1); border-radius: 9px; background: var(--bg-secondary, #fff); color: var(--text-primary, #1e293b); }
-    .zdp-terminal-button { min-height: 42px; padding: 0 16px; border: 0; border-radius: 9px; background: #0875c9; color: #fff; font-weight: 700; cursor: pointer; }
-    .zdp-terminal-button:hover { background: #075fa3; }
-    .zdp-terminal-button:disabled { cursor: not-allowed; opacity: .55; }
-    .zdp-terminal-disconnect { background: #475569; }
-    .zdp-terminal-status { min-height: 22px; margin: 0 0 10px; color: var(--text-secondary, #64748b); font-size: 13px; }
-    .zdp-terminal-status[data-state="connected"] { color: #15803d; }
-    .zdp-terminal-status[data-state="error"] { color: #b91c1c; }
-    #zdp-terminal-container { width: 100%; height: min(62vh, 620px); min-height: 340px; padding: 10px; border: 1px solid #243746; border-radius: 12px; background: #07111a; }
-    .zdp-terminal-note { margin: 14px 0 0; color: var(--text-secondary, #64748b); font-size: 13px; }
-    .zdp-terminal-empty { padding: 26px; border: 1px dashed var(--border-color, #cbd5e1); border-radius: 12px; color: var(--text-secondary, #64748b); text-align: center; }
+    .tajil-terminal-page { max-width: 1180px; margin: 0 auto; padding: 24px; }
+    .tajil-terminal-card { overflow: hidden; border: 1px solid var(--border-color, #dce5ec); border-radius: 18px; background: var(--bg-secondary, #fff); box-shadow: 0 14px 36px rgba(11, 32, 45, .08); }
+    .tajil-terminal-head { display: flex; align-items: center; gap: 14px; padding: 22px 24px; border-bottom: 1px solid var(--border-color, #dce5ec); }
+    .tajil-terminal-icon { display: grid; width: 48px; height: 48px; flex: 0 0 48px; place-items: center; border-radius: 14px; background: linear-gradient(145deg, #18c7b0, #0875c9); color: #fff; font-size: 20px; }
+    .tajil-terminal-head h1 { margin: 0; color: var(--text-heading, #122b3a); font-size: 23px; font-weight: 750; }
+    .tajil-terminal-head p { margin: 5px 0 0; color: var(--text-secondary, #64748b); }
+    .tajil-terminal-body { padding: 24px; }
+    .tajil-terminal-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 16px; }
+    .tajil-terminal-controls label { display: block; margin-bottom: 6px; color: var(--text-heading, #122b3a); font-size: 13px; font-weight: 700; }
+    .tajil-terminal-controls select { min-width: min(340px, 100%); height: 42px; padding: 0 12px; border: 1px solid var(--border-color, #cbd5e1); border-radius: 9px; background: var(--bg-secondary, #fff); color: var(--text-primary, #1e293b); }
+    .tajil-terminal-button { min-height: 42px; padding: 0 16px; border: 0; border-radius: 9px; background: #0875c9; color: #fff; font-weight: 700; cursor: pointer; }
+    .tajil-terminal-button:hover { background: #075fa3; }
+    .tajil-terminal-button:disabled { cursor: not-allowed; opacity: .55; }
+    .tajil-terminal-disconnect { background: #475569; }
+    .tajil-terminal-status { min-height: 22px; margin: 0 0 10px; color: var(--text-secondary, #64748b); font-size: 13px; }
+    .tajil-terminal-status[data-state="connected"] { color: #15803d; }
+    .tajil-terminal-status[data-state="error"] { color: #b91c1c; }
+    #tajil-terminal-container { width: 100%; height: min(62vh, 620px); min-height: 340px; padding: 10px; border: 1px solid #243746; border-radius: 12px; background: #07111a; }
+    .tajil-terminal-note { margin: 14px 0 0; color: var(--text-secondary, #64748b); font-size: 13px; }
+    .tajil-terminal-empty { padding: 26px; border: 1px dashed var(--border-color, #cbd5e1); border-radius: 12px; color: var(--text-secondary, #64748b); text-align: center; }
     @media (max-width: 640px) {
-        .zdp-terminal-page { padding: 14px; }
-        .zdp-terminal-body { padding: 16px; }
-        .zdp-terminal-controls { align-items: stretch; }
-        .zdp-terminal-controls > div, .zdp-terminal-controls select, .zdp-terminal-controls button { width: 100%; }
-        #zdp-terminal-container { height: 55vh; min-height: 280px; }
+        .tajil-terminal-page { padding: 14px; }
+        .tajil-terminal-body { padding: 16px; }
+        .tajil-terminal-controls { align-items: stretch; }
+        .tajil-terminal-controls > div, .tajil-terminal-controls select, .tajil-terminal-controls button { width: 100%; }
+        #tajil-terminal-container { height: 55vh; min-height: 280px; }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="zdp-terminal-page">
-    <section class="zdp-terminal-card" aria-labelledby="zdp-terminal-title">
-        <div class="zdp-terminal-head">
-            <div class="zdp-terminal-icon" aria-hidden="true"><i class="fas fa-terminal"></i></div>
+<div class="tajil-terminal-page">
+    <section class="tajil-terminal-card" aria-labelledby="tajil-terminal-title">
+        <div class="tajil-terminal-head">
+            <div class="tajil-terminal-icon" aria-hidden="true"><i class="fas fa-terminal"></i></div>
             <div>
-                <h1 id="zdp-terminal-title">{% trans "Terminal" %}</h1>
+                <h1 id="tajil-terminal-title">{% trans "Terminal" %}</h1>
                 <p>{% trans "Open a secure shell for one of your hosted websites." %}</p>
             </div>
         </div>
-        <div class="zdp-terminal-body">
+        <div class="tajil-terminal-body">
             {% if accessed_via_ip %}
             <div class="alert alert-warning" role="alert">
                 {% trans "For browser security, open the panel using its hostname with a valid SSL certificate before connecting to the terminal." %}
@@ -58,29 +58,29 @@
             {% endif %}
 
             {% if not terminal_enabled %}
-                <div class="zdp-terminal-empty">{% trans "The terminal feature is disabled on this installation." %}</div>
+                <div class="tajil-terminal-empty">{% trans "The terminal feature is disabled on this installation." %}</div>
             {% elif not terminal_sites %}
-                <div class="zdp-terminal-empty">{% trans "No websites with a system account are available for your user." %}</div>
+                <div class="tajil-terminal-empty">{% trans "No websites with a system account are available for your user." %}</div>
             {% else %}
-                <div class="zdp-terminal-controls">
+                <div class="tajil-terminal-controls">
                     <div>
-                        <label for="zdp-terminal-site">{% trans "Website" %}</label>
-                        <select id="zdp-terminal-site">
+                        <label for="tajil-terminal-site">{% trans "Website" %}</label>
+                        <select id="tajil-terminal-site">
                             {% for site in terminal_sites %}
                             <option value="{{ site.domain }}">{{ site.domain }}</option>
                             {% endfor %}
                         </select>
                     </div>
-                    <button class="zdp-terminal-button" id="zdp-terminal-connect" type="button">
+                    <button class="tajil-terminal-button" id="tajil-terminal-connect" type="button">
                         <i class="fas fa-plug" aria-hidden="true"></i> {% trans "Connect" %}
                     </button>
-                    <button class="zdp-terminal-button zdp-terminal-disconnect" id="zdp-terminal-disconnect" type="button" disabled>
+                    <button class="tajil-terminal-button tajil-terminal-disconnect" id="tajil-terminal-disconnect" type="button" disabled>
                         <i class="fas fa-xmark" aria-hidden="true"></i> {% trans "Disconnect" %}
                     </button>
                 </div>
-                <p class="zdp-terminal-status" id="zdp-terminal-status" role="status" aria-live="polite">{% trans "Choose a website and connect to begin." %}</p>
-                <div id="zdp-terminal-container" aria-label="{% trans 'Website shell terminal' %}"></div>
-                <p class="zdp-terminal-note"><i class="fas fa-circle-info" aria-hidden="true"></i> {% trans "Commands run as the selected website's system account and inherit that account's server permissions." %}</p>
+                <p class="tajil-terminal-status" id="tajil-terminal-status" role="status" aria-live="polite">{% trans "Choose a website and connect to begin." %}</p>
+                <div id="tajil-terminal-container" aria-label="{% trans 'Website shell terminal' %}"></div>
+                <p class="tajil-terminal-note"><i class="fas fa-circle-info" aria-hidden="true"></i> {% trans "Commands run as the selected website's system account and inherit that account's server permissions." %}</p>
             {% endif %}
         </div>
     </section>
@@ -93,11 +93,11 @@
 <script>
 (function () {
     'use strict';
-    var select = document.getElementById('zdp-terminal-site');
-    var connectButton = document.getElementById('zdp-terminal-connect');
-    var disconnectButton = document.getElementById('zdp-terminal-disconnect');
-    var status = document.getElementById('zdp-terminal-status');
-    var terminalElement = document.getElementById('zdp-terminal-container');
+    var select = document.getElementById('tajil-terminal-site');
+    var connectButton = document.getElementById('tajil-terminal-connect');
+    var disconnectButton = document.getElementById('tajil-terminal-disconnect');
+    var status = document.getElementById('tajil-terminal-status');
+    var terminalElement = document.getElementById('tajil-terminal-container');
     if (!select || !window.Terminal || !terminalElement) return;
 
     var terminal = new Terminal({
