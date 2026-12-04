@@ -333,7 +333,7 @@ app.controller('createWordpress', function ($scope, $http, $timeout, $compile, $
     var statusFile;
 
     function formatWordPressError(value, fallback) {
-        fallback = fallback || 'WordPress deployment failed.';
+        if (typeof fallback === 'undefined') { fallback = 'WordPress deployment failed.'; }
         if (value === null || typeof value === 'undefined' || value === '') {
             return fallback;
         }
@@ -343,7 +343,7 @@ app.controller('createWordpress', function ($scope, $http, $timeout, $compile, $
             }).filter(function (item) {
                 return item !== '';
             });
-            return messages.join('\\n') || fallback;
+            return messages.join('\n') || fallback;
         }
         if (typeof value === 'object') {
             var keys = ['error_message', 'errorMessage', 'message', 'detail', 'error',
