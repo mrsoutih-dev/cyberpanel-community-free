@@ -1151,6 +1151,36 @@ def siteWorkspace(request, domain):
         return redirect(loadLoginPage)
 
 
+def panelTerminal(request):
+    """Panel-wide entry point for the existing website-scoped web terminal."""
+    try:
+        userID = request.session['userID']
+        currentACL = ACLManager.loadedACL(userID)
+        websites = ACLManager.findWebsiteObjects(currentACL, userID)
+        terminal_sites = [site for site in websites if site.externalApp]
+
+        host = request.get_host()
+        if host.startswith('['):
+            host = host[1:host.find(']')]
+        elif ':' in host:
+            host = host.rsplit(':', 1)[0]
+        try:
+            import ipaddress
+            ipaddress.ip_address(host)
+            accessed_via_ip = True
+        except ValueError:
+            accessed_via_ip = False
+
+        data = {
+            'terminal_sites': terminal_sites,
+            'terminal_enabled': ACLManager.CheckForPremFeature('community:web-terminal') == 1,
+            'accessed_via_ip': accessed_via_ip,
+        }
+        return httpProc(request, 'websiteFunctions/panelTerminal.html', data).render()
+    except KeyError:
+        return redirect(loadLoginPage)
+
+
 def getDataFromLogFile(request):
     try:
         userID = request.session['userID']

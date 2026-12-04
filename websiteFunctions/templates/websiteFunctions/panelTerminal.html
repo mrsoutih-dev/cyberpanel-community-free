@@ -1,0 +1,227 @@
+{% extends "baseTemplate/index.html" %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}{% trans "Terminal" %} | Zoho Digital Panel{% endblock %}
+
+{% block header_scripts %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css">
+<script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@xterm/addon-fit@0.10.0/lib/addon-fit.js"></script>
+<style>
+    .zdp-terminal-page { max-width: 1180px; margin: 0 auto; padding: 24px; }
+    .zdp-terminal-card { overflow: hidden; border: 1px solid var(--border-color, #dce5ec); border-radius: 18px; background: var(--bg-secondary, #fff); box-shadow: 0 14px 36px rgba(11, 32, 45, .08); }
+    .zdp-terminal-head { display: flex; align-items: center; gap: 14px; padding: 22px 24px; border-bottom: 1px solid var(--border-color, #dce5ec); }
+    .zdp-terminal-icon { display: grid; width: 48px; height: 48px; flex: 0 0 48px; place-items: center; border-radius: 14px; background: linear-gradient(145deg, #18c7b0, #0875c9); color: #fff; font-size: 20px; }
+    .zdp-terminal-head h1 { margin: 0; color: var(--text-heading, #122b3a); font-size: 23px; font-weight: 750; }
+    .zdp-terminal-head p { margin: 5px 0 0; color: var(--text-secondary, #64748b); }
+    .zdp-terminal-body { padding: 24px; }
+    .zdp-terminal-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 16px; }
+    .zdp-terminal-controls label { display: block; margin-bottom: 6px; color: var(--text-heading, #122b3a); font-size: 13px; font-weight: 700; }
+    .zdp-terminal-controls select { min-width: min(340px, 100%); height: 42px; padding: 0 12px; border: 1px solid var(--border-color, #cbd5e1); border-radius: 9px; background: var(--bg-secondary, #fff); color: var(--text-primary, #1e293b); }
+    .zdp-terminal-button { min-height: 42px; padding: 0 16px; border: 0; border-radius: 9px; background: #0875c9; color: #fff; font-weight: 700; cursor: pointer; }
+    .zdp-terminal-button:hover { background: #075fa3; }
+    .zdp-terminal-button:disabled { cursor: not-allowed; opacity: .55; }
+    .zdp-terminal-disconnect { background: #475569; }
+    .zdp-terminal-status { min-height: 22px; margin: 0 0 10px; color: var(--text-secondary, #64748b); font-size: 13px; }
+    .zdp-terminal-status[data-state="connected"] { color: #15803d; }
+    .zdp-terminal-status[data-state="error"] { color: #b91c1c; }
+    #zdp-terminal-container { width: 100%; height: min(62vh, 620px); min-height: 340px; padding: 10px; border: 1px solid #243746; border-radius: 12px; background: #07111a; }
+    .zdp-terminal-note { margin: 14px 0 0; color: var(--text-secondary, #64748b); font-size: 13px; }
+    .zdp-terminal-empty { padding: 26px; border: 1px dashed var(--border-color, #cbd5e1); border-radius: 12px; color: var(--text-secondary, #64748b); text-align: center; }
+    @media (max-width: 640px) {
+        .zdp-terminal-page { padding: 14px; }
+        .zdp-terminal-body { padding: 16px; }
+        .zdp-terminal-controls { align-items: stretch; }
+        .zdp-terminal-controls > div, .zdp-terminal-controls select, .zdp-terminal-controls button { width: 100%; }
+        #zdp-terminal-container { height: 55vh; min-height: 280px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="zdp-terminal-page">
+    <section class="zdp-terminal-card" aria-labelledby="zdp-terminal-title">
+        <div class="zdp-terminal-head">
+            <div class="zdp-terminal-icon" aria-hidden="true"><i class="fas fa-terminal"></i></div>
+            <div>
+                <h1 id="zdp-terminal-title">{% trans "Terminal" %}</h1>
+                <p>{% trans "Open a secure shell for one of your hosted websites." %}</p>
+            </div>
+        </div>
+        <div class="zdp-terminal-body">
+            {% if accessed_via_ip %}
+            <div class="alert alert-warning" role="alert">
+                {% trans "For browser security, open the panel using its hostname with a valid SSL certificate before connecting to the terminal." %}
+                <a href="/manageSSL/sslForHostName">{% trans "Configure hostname SSL" %}</a>
+            </div>
+            {% endif %}
+
+            {% if not terminal_enabled %}
+                <div class="zdp-terminal-empty">{% trans "The terminal feature is disabled on this installation." %}</div>
+            {% elif not terminal_sites %}
+                <div class="zdp-terminal-empty">{% trans "No websites with a system account are available for your user." %}</div>
+            {% else %}
+                <div class="zdp-terminal-controls">
+                    <div>
+                        <label for="zdp-terminal-site">{% trans "Website" %}</label>
+                        <select id="zdp-terminal-site">
+                            {% for site in terminal_sites %}
+                            <option value="{{ site.domain }}">{{ site.domain }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button class="zdp-terminal-button" id="zdp-terminal-connect" type="button">
+                        <i class="fas fa-plug" aria-hidden="true"></i> {% trans "Connect" %}
+                    </button>
+                    <button class="zdp-terminal-button zdp-terminal-disconnect" id="zdp-terminal-disconnect" type="button" disabled>
+                        <i class="fas fa-xmark" aria-hidden="true"></i> {% trans "Disconnect" %}
+                    </button>
+                </div>
+                <p class="zdp-terminal-status" id="zdp-terminal-status" role="status" aria-live="polite">{% trans "Choose a website and connect to begin." %}</p>
+                <div id="zdp-terminal-container" aria-label="{% trans 'Website shell terminal' %}"></div>
+                <p class="zdp-terminal-note"><i class="fas fa-circle-info" aria-hidden="true"></i> {% trans "Commands run as the selected website's system account and inherit that account's server permissions." %}</p>
+            {% endif %}
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block footer_scripts %}
+{{ block.super }}
+{% if terminal_enabled and terminal_sites %}
+<script>
+(function () {
+    'use strict';
+    var select = document.getElementById('zdp-terminal-site');
+    var connectButton = document.getElementById('zdp-terminal-connect');
+    var disconnectButton = document.getElementById('zdp-terminal-disconnect');
+    var status = document.getElementById('zdp-terminal-status');
+    var terminalElement = document.getElementById('zdp-terminal-container');
+    if (!select || !window.Terminal || !terminalElement) return;
+
+    var terminal = new Terminal({
+        cursorBlink: true,
+        convertEol: true,
+        fontSize: 13,
+        fontFamily: 'Menlo, Monaco, "Courier New", monospace',
+        theme: { background: '#07111a', foreground: '#d7e2ea', cursor: '#18c7b0' }
+    });
+    var fitAddon = window.FitAddon ? new window.FitAddon.FitAddon() : null;
+    if (fitAddon) terminal.loadAddon(fitAddon);
+    terminal.open(terminalElement);
+    if (fitAddon) fitAddon.fit();
+    terminal.writeln('Zoho Digital Panel terminal. Select a website and connect.');
+
+    var socket = null;
+    var connecting = false;
+
+    function setStatus(message, state) {
+        status.textContent = message;
+        status.dataset.state = state || '';
+    }
+
+    function getCookie(name) {
+        var prefix = name + '=';
+        var cookies = document.cookie ? document.cookie.split(';') : [];
+        for (var i = 0; i < cookies.length; i++) {
+            var cookie = cookies[i].trim();
+            if (cookie.indexOf(prefix) === 0) return decodeURIComponent(cookie.substring(prefix.length));
+        }
+        return '';
+    }
+
+    function disconnect(message) {
+        connecting = false;
+        connectButton.disabled = false;
+        disconnectButton.disabled = true;
+        if (socket) {
+            var oldSocket = socket;
+            socket = null;
+            oldSocket.close();
+        }
+        if (message) setStatus(message, '');
+    }
+
+    connectButton.addEventListener('click', async function () {
+        if (connecting || (socket && socket.readyState === WebSocket.OPEN)) return;
+        terminal.clear();
+        terminal.writeln('Requesting a short-lived terminal credential...');
+        setStatus('Connecting...', '');
+        connectButton.disabled = true;
+        connecting = true;
+
+        try {
+            var response = await fetch('{% url "get_terminal_jwt" %}', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+                body: JSON.stringify({ domain: select.value })
+            });
+            var result = await response.json();
+            if (!response.ok || result.status !== 1 || !result.token || !result.ssh_user) {
+                throw new Error(result.error_message || 'The panel could not authorize this terminal session.');
+            }
+
+            var protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            var url = protocol + '//' + window.location.hostname + ':8888/ws?token=' +
+                encodeURIComponent(result.token) + '&ssh_user=' + encodeURIComponent(result.ssh_user);
+            socket = new WebSocket(url);
+            socket.binaryType = 'arraybuffer';
+
+            socket.onopen = function () {
+                connecting = false;
+                connectButton.disabled = true;
+                disconnectButton.disabled = false;
+                setStatus('Connected to ' + select.value, 'connected');
+                terminal.writeln('\r\nConnected. Commands run with the selected website account.\r\n');
+                if (fitAddon) fitAddon.fit();
+            };
+            socket.onmessage = function (event) {
+                if (event.data instanceof ArrayBuffer) {
+                    terminal.write(new TextDecoder().decode(new Uint8Array(event.data)));
+                } else if (typeof event.data === 'string') {
+                    terminal.write(event.data);
+                }
+            };
+            socket.onerror = function () {
+                connecting = false;
+                connectButton.disabled = false;
+                disconnectButton.disabled = true;
+                setStatus('Terminal connection failed. Check the server terminal service and hostname SSL.', 'error');
+                terminal.writeln('\r\n\x1b[31mConnection failed. Check the server terminal service and hostname SSL.\x1b[0m\r\n');
+            };
+            socket.onclose = function () {
+                connecting = false;
+                connectButton.disabled = false;
+                disconnectButton.disabled = true;
+                if (status.dataset.state !== 'error') setStatus('Disconnected.', '');
+            };
+        } catch (error) {
+            connecting = false;
+            connectButton.disabled = false;
+            disconnectButton.disabled = true;
+            var message = error && error.message ? error.message : 'Unable to start the terminal session.';
+            setStatus(message, 'error');
+            terminal.writeln('\r\n\x1b[31m' + message + '\x1b[0m\r\n');
+        }
+    });
+
+    disconnectButton.addEventListener('click', function () { disconnect('Disconnected.'); });
+    select.addEventListener('change', function () {
+        if (socket || connecting) disconnect('Website changed. Connect again to open a new session.');
+    });
+    terminal.onData(function (data) {
+        if (socket && socket.readyState === WebSocket.OPEN) socket.send(new TextEncoder().encode(data));
+    });
+    terminal.onResize(function (size) {
+        if (socket && socket.readyState === WebSocket.OPEN) {
+            socket.send(JSON.stringify({ resize: { cols: size.cols, rows: size.rows } }));
+        }
+    });
+    window.addEventListener('resize', function () { if (fitAddon) fitAddon.fit(); });
+    window.addEventListener('beforeunload', function () { if (socket) socket.close(); });
+})();
+</script>
+{% endif %}
+{% endblock %}

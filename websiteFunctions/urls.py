@@ -201,6 +201,7 @@ urlpatterns = [
     path('tuneSettings', views.tuneSettings, name='tuneSettings'),
     path('saveApacheConfigsToFile', views.saveApacheConfigsToFile, name='saveApacheConfigsToFile'),
     path('getTerminalJWT', views.get_terminal_jwt, name='get_terminal_jwt'),
+    path('terminal', views.panelTerminal, name='panelTerminal'),
 
     # Single-site workspace hub (must precede the domain catch-alls)
     path('<domain>/workspace', views.siteWorkspace, name='siteWorkspace'),

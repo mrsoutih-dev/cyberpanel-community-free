@@ -6,10 +6,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}CyberPanel Community{% endblock %}</title>
+    <title>{% block title %}Zoho Digital Panel{% endblock %}</title>
     
     {% load static %}
-    <link rel="icon" type="image/x-icon" href="{% static 'baseTemplate/assets/finalBase/favicon.png' %}?v={{ CP_VERSION }}">
+    <link rel="icon" type="image/svg+xml" href="{% static 'baseTemplate/zoho-digital-panel.svg' %}?v={{ CP_VERSION }}">
 
     <!-- Speed up third-party asset fetches (DNS + TLS handshake up front) -->
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
@@ -82,11 +82,11 @@
         </button>
         <div class="logo">
             <div class="logo-icon">
-                <img src="{% static 'baseTemplate/cyber-panel-logo.svg' %}?v={{ CP_VERSION }}" alt="CyberPanel Community logo">
+                <img src="{% static 'baseTemplate/zoho-digital-panel.svg' %}?v={{ CP_VERSION }}" alt="Zoho Digital Panel logo">
             </div>
             <div class="logo-text">
-                <div class="brand">CyberPanel Community</div>
-                <div class="tagline">Community Control Panel</div>
+                <div class="brand">Zoho Digital Panel</div>
+                <div class="tagline">Hosting Control Panel</div>
             </div>
         </div>
         
@@ -170,11 +170,11 @@
     <nav id="sidebar" aria-label="{% trans 'Main navigation' %}">
         <div class="sidebar-logo">
             <div class="logo-icon">
-                <img src="{% static 'baseTemplate/cyber-panel-logo.svg' %}?v={{ CP_VERSION }}" alt="CyberPanel Community logo">
+                <img src="{% static 'baseTemplate/zoho-digital-panel.svg' %}?v={{ CP_VERSION }}" alt="Zoho Digital Panel logo">
             </div>
             <div class="logo-text">
-                <div class="brand">CyberPanel Community</div>
-                <div class="tagline">Community Control Panel</div>
+                <div class="brand">Zoho Digital Panel</div>
+                <div class="tagline">Hosting Control Panel</div>
             </div>
         </div>
 
@@ -220,6 +220,10 @@
         <a href="{% url 'listWebsites' %}" class="menu-item">
             <div class="icon-wrapper"><i class="fas fa-globe"></i></div>
             <span>{% trans "Websites" %}</span>
+        </a>
+        <a href="{% url 'panelTerminal' %}" class="menu-item {% if request.resolver_match.url_name == 'panelTerminal' %}active{% endif %}">
+            <div class="icon-wrapper"><i class="fas fa-terminal"></i></div>
+            <span>{% trans "Terminal" %}</span>
         </a>
         <a href="{% url 'ListWPSites' %}" class="menu-item">
             <div class="icon-wrapper"><i class="fab fa-wordpress"></i></div>
@@ -338,6 +342,7 @@
             // Sites
             {l:'{% trans "Dashboard" %}', h:'{% url "index" %}', i:'fa-gauge-high', g:'{% trans "Sites" %}'},
             {l:'{% trans "Websites" %}', h:'{% url "listWebsites" %}', i:'fa-globe', g:'{% trans "Sites" %}'},
+            {l:'{% trans "Terminal" %}', h:'{% url "panelTerminal" %}', i:'fa-terminal', g:'{% trans "Sites" %}'},
             {l:'{% trans "WordPress Sites" %}', h:'{% url "ListWPSites" %}', i:'fab fa-wordpress', g:'{% trans "Sites" %}'},
             {l:'{% trans "Sub / Addon Domains" %}', h:'{% url "listChildDomains" %}', i:'fa-diagram-project', g:'{% trans "Sites" %}'},
             {l:'{% trans "Create Sub / Addon Domain" %}', h:'{% url "CreateNewDomain" %}', i:'fa-circle-plus', g:'{% trans "Sites" %}'},
