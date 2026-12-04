@@ -58,7 +58,8 @@ fi
 
 if ! head -n 1 "$temporary_script" | grep -q '^#!/bin/bash$' \
     || ! grep -q 'CYBERPANEL_COMMUNITY_MODE' "$temporary_script" \
-    || ! grep -q 'mrsoutih-dev/tajilpanel' "$temporary_script"; then
+    || ! grep -Fq 'Git_User="mrsoutih-dev"' "$temporary_script" \
+    || ! grep -Fq 'Git_Clone_URL="https://github.com/${Git_User}/tajilpanel.git"' "$temporary_script"; then
     echo "The downloaded file did not pass the TajilPanel updater checks." >&2
     exit 1
 fi
