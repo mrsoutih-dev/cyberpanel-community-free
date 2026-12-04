@@ -25,18 +25,15 @@ tajilpanel_cpu_usage() {
 }
 
 tajilpanel_ram_usage() {
-  awk '
-    /^MemTotal:/ { total = $2 }
-    /^MemAvailable:/ { available = $2 }
-    END {
-      if (total > 0 && available >= 0) {
-        used = total - available
-        printf "%d/%dMB (%.2f%%)", used / 1024, total / 1024, used * 100 / total
-      } else {
-        printf "unavailable"
+  free -m 2>/dev/null | awk '
+    $1 == "Mem:" {
+      if ($2 > 0) {
+        printf "%s/%sMB (%.2f%%)", $3, $2, $3 * 100 / $2
+        found = 1
       }
     }
-  ' /proc/meminfo
+    END { if (!found) printf "unavailable" }
+  '
 }
 
 tajilpanel_disk_usage() {
@@ -51,7 +48,12 @@ tajilpanel_load_average() {
 }
 
 tajilpanel_uptime() {
-  uptime -p 2>/dev/null | sed 's/^up //' || printf "unavailable"
+  local value
+  value="$(uptime -p 2>/dev/null)" || {
+    printf "unavailable"
+    return
+  }
+  printf "%s" "${value#up }"
 }
 
 printf '\n'
