@@ -293,6 +293,8 @@ app.controller('createWordpress', function ($scope, $http, $timeout, $compile, $
     $scope.couldNotConnect = true;
     $scope.goBackDisable = true;
     $scope.installPercentage = 0;
+    $scope.deployedSiteUrl = '';
+    $scope.wordPressAdminUrl = '';
 
     // Password generation function
     $scope.randomPassword = function(length) {
@@ -332,6 +334,8 @@ app.controller('createWordpress', function ($scope, $http, $timeout, $compile, $
         $scope.success = true;
         $scope.couldNotConnect = true;
         $scope.goBackDisable = true;
+        $scope.deployedSiteUrl = '';
+        $scope.wordPressAdminUrl = '';
 
 
         $scope.currentStatus = "Starting creation..";
@@ -474,6 +478,8 @@ app.controller('createWordpress', function ($scope, $http, $timeout, $compile, $
                     $("#installProgress").css("width", "100%");
                     $scope.installPercentage = "100";
                     $scope.currentStatus = response.data.currentStatus;
+                    $scope.deployedSiteUrl = response.data.site_url || '';
+                    $scope.wordPressAdminUrl = response.data.admin_url || '';
                     $timeout.cancel();
 
                 } else {
@@ -486,10 +492,13 @@ app.controller('createWordpress', function ($scope, $http, $timeout, $compile, $
                     $scope.couldNotConnect = true;
                     $scope.goBackDisable = false;
 
-                    $scope.errorMessage = response.data.error_message;
+                    $scope.currentStatus = response.data.currentStatus || 'WordPress deployment failed.';
+                    $scope.errorMessage = Array.isArray(response.data.error_message)
+                        ? response.data.error_message.join('\n')
+                        : (response.data.error_message || $scope.currentStatus);
 
-                    $("#installProgress").css("width", "0%");
-                    $scope.installPercentage = "0";
+                    $scope.installPercentage = response.data.installationProgress || "0";
+                    $("#installProgress").css("width", $scope.installPercentage + "%");
                     $scope.goBackDisable = false;
 
                 }
@@ -12818,42 +12827,42 @@ app.controller('websitePages', function ($scope, $http, $timeout, $window) {
 
     // REWRITE Template
 
-    const httpToHTTPS = `### Rewrite Rules Added by CyberPanel Rewrite Rule Generator
+    const httpToHTTPS = `### Rewrite Rules Added by TajilPanel Rewrite Rule Generator
 
 RewriteEngine On
 RewriteCond %{HTTPS}  !=on
 RewriteRule ^/?(.*) https://%{SERVER_NAME}/$1 [R,L]
 
-### End CyberPanel Generated Rules.
+### End TajilPanel Generated Rules.
 
 `;
 
-    const WWWToNonWWW = `### Rewrite Rules Added by CyberPanel Rewrite Rule Generator
+    const WWWToNonWWW = `### Rewrite Rules Added by TajilPanel Rewrite Rule Generator
 
 RewriteEngine On
 RewriteCond %{HTTP_HOST} ^www\.(.*)$
 RewriteRule ^(.*)$ http://%1/$1 [L,R=301]
 
-### End CyberPanel Generated Rules.
+### End TajilPanel Generated Rules.
 
 `;
 
-    const nonWWWToWWW = `### Rewrite Rules Added by CyberPanel Rewrite Rule Generator
+    const nonWWWToWWW = `### Rewrite Rules Added by TajilPanel Rewrite Rule Generator
 
 RewriteEngine On
 RewriteCond %{HTTP_HOST} !^www\. [NC]
 RewriteRule ^(.*)$ http://www.%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 
-### End CyberPanel Generated Rules.
+### End TajilPanel Generated Rules.
 
 `;
 
-    const WordpressProtect = `### Rewrite Rules Added by CyberPanel Rewrite Rule Generator
+    const WordpressProtect = `### Rewrite Rules Added by TajilPanel Rewrite Rule Generator
 
 RewriteEngine On
 RewriteRule ^/(xmlrpc|wp-trackback)\.php - [F,L,NC]
 
-### End CyberPanel Generated Rules.
+### End TajilPanel Generated Rules.
 
 `;
 

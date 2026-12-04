@@ -63,6 +63,12 @@ if [[ "${CYBERPANEL_COMMUNITY_MODE:-0}" = "1" ]]; then
   # Community updates always come from this fork's maintained branch. Never
   # infer a community branch from cyberpanel.net's upstream release number.
   Branch_Name="${CYBERPANEL_COMMUNITY_BRANCH:-community-free-addons}"
+  # Migrate older installations to the TajilPanel update command while keeping
+  # their existing command available as a compatibility link.
+  if [[ -x /usr/local/bin/cyberpanel-community-update ]] \
+      && [[ ! -e /usr/local/bin/tajilpanel-update ]]; then
+    ln -s /usr/local/bin/cyberpanel-community-update /usr/local/bin/tajilpanel-update
+  fi
 else
   Temp_Value=$(curl --silent --max-time 30 -4 https://cyberpanel.net/version.txt)
   if ! parse_panel_version "$Temp_Value"; then
@@ -359,8 +365,8 @@ fi
 Pre_Upgrade_Setup_Git_URL() {
   if [[ "${CYBERPANEL_COMMUNITY_MODE:-0}" = "1" ]]; then
     Git_User="mrsoutih-dev"
-    Git_Content_URL="https://raw.githubusercontent.com/${Git_User}/cyberpanel-community-free"
-    Git_Clone_URL="https://github.com/${Git_User}/cyberpanel-community-free.git"
+    Git_Content_URL="https://raw.githubusercontent.com/${Git_User}/tajilpanel"
+    Git_Clone_URL="https://github.com/${Git_User}/tajilpanel.git"
   elif [[ $Server_Country != "CN" ]] ; then
     Git_User="usmannasir"
     Git_Content_URL="https://raw.githubusercontent.com/${Git_User}/cyberpanel"
@@ -1046,8 +1052,8 @@ fi
 Pre_Upgrade_Setup_Git_URL() {
 if [[ "${CYBERPANEL_COMMUNITY_MODE:-0}" = "1" ]]; then
   Git_User="mrsoutih-dev"
-  Git_Content_URL="https://raw.githubusercontent.com/${Git_User}/cyberpanel-community-free"
-  Git_Clone_URL="https://github.com/${Git_User}/cyberpanel-community-free.git"
+  Git_Content_URL="https://raw.githubusercontent.com/${Git_User}/tajilpanel"
+  Git_Clone_URL="https://github.com/${Git_User}/tajilpanel.git"
 elif [[ $Server_Country != "CN" ]] ; then
   Git_User="usmannasir"
   Git_Content_URL="https://raw.githubusercontent.com/${Git_User}/cyberpanel"
@@ -1587,8 +1593,10 @@ Panel_HTTP_Code=$(curl -k -L -s -o /dev/null -w "%{http_code}" "https://127.0.0.
 # source files before later migrations and service work, so a failed run can
 # leave a mixture of old and new state even though the panel is online again.
 if [[ "${UPGRADE_FAILED:-0}" -ne 0 ]] ; then
+  panel_name="CyberPanel"
+  [[ "${CYBERPANEL_COMMUNITY_MODE:-0}" = "1" ]] && panel_name="TajilPanel"
   echo "###################################################################"
-  echo "                CyberPanel UPGRADE FAILED                          "
+  printf '                %s UPGRADE FAILED\n' "$panel_name"
   echo "###################################################################"
   echo -e "\nA required upgrade stage did not complete. Source files, dependencies or database state may be partially updated."
   echo -e "Do not treat this run as a completed upgrade. Check /var/log/cyberpanel_upgrade_debug.log, correct the failure, then re-run the upgrade.\n"
@@ -1597,8 +1605,10 @@ if [[ "${UPGRADE_FAILED:-0}" -ne 0 ]] ; then
 fi
 
 if [[ "$Panel_HTTP_Code" =~ ^(200|302|401|403)$ ]] ; then
+  panel_name="CyberPanel"
+  [[ "${CYBERPANEL_COMMUNITY_MODE:-0}" = "1" ]] && panel_name="TajilPanel"
   echo "###################################################################"
-  echo "                CyberPanel Upgraded                                "
+  printf '                %s Upgraded\n' "$panel_name"
   echo "###################################################################"
 else
   echo -e "\nPanel verification failed after the upgrade. Check the upgrade log.\n"

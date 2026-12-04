@@ -1,8 +1,18 @@
-# Changelog
+# TajilPanel Changelog
 
-All notable changes to CyberPanel are documented here. The canonical,
-continuously updated changelog also lives at
-https://cyberpanel.net/KnowledgeBase/home/change-logs/
+This file tracks changes in TajilPanel, an independently maintained
+distribution built from CyberPanel source. Historical release notes retain
+upstream product names when they describe upstream releases or components.
+TajilPanel-specific changes are identified in their release sections.
+
+## Unreleased
+
+- Added TajilPanel branding, a distinct coral-and-plum interface palette, and
+  a new login illustration.
+- Added the TajilPanel update command while retaining the previous command as
+  a compatibility alias for existing installations.
+- Replaced the community-fork marketing and upgrade notes with TajilPanel
+  product and licensing documentation.
 
 ## v3.0.5 (build 5) — 2026-08-26
 

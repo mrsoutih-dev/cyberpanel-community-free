@@ -1,9 +1,110 @@
+import json
 import os
 import re
+import secrets
 import shlex
+import shutil
+from datetime import datetime
 
 
 WORDPRESS_VERSION = re.compile(r'^\d+\.\d+(?:\.\d+)?$')
+
+
+def create_wordpress_status_file(directory='/home/cyberpanel'):
+    """Reserve a private status file with an unguessable numeric filename.
+
+    CyberPanel's legacy status endpoint accepts numeric filenames in this
+    directory, so keep that format while removing the old four-digit collision
+    risk. O_EXCL also prevents following or replacing a pre-created path.
+    """
+    if not os.path.isdir(directory):
+        raise OSError('The CyberPanel status directory is unavailable.')
+
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
+    flags |= getattr(os, 'O_NOFOLLOW', 0)
+    for _ in range(10):
+        status_path = os.path.join(directory, str(secrets.randbits(256)))
+        try:
+            descriptor = os.open(status_path, flags, 0o600)
+        except FileExistsError:
+            continue
+        with os.fdopen(descriptor, 'w', encoding='utf-8') as status_file:
+            json.dump({
+                'state': 'running',
+                'progress': 0,
+                'message': 'Preparing WordPress installation.',
+                'error': '',
+                'site_url': '',
+                'admin_url': '',
+            }, status_file)
+        return status_path
+
+    raise OSError('Could not reserve a unique WordPress status file.')
+
+
+def write_wordpress_status(status_path, state, progress, message,
+                           error='', site_url='', admin_url=''):
+    """Atomically replace a WordPress install status document."""
+    if state not in ('running', 'success', 'failed'):
+        raise ValueError('Invalid WordPress installation state.')
+    status = {
+        'state': state,
+        'progress': max(0, min(100, int(progress))),
+        'message': str(message or '')[:300],
+        'error': str(error or '')[:700],
+        'site_url': str(site_url or '')[:500],
+        'admin_url': str(admin_url or '')[:500],
+    }
+    directory = os.path.dirname(os.path.abspath(status_path))
+    temporary_path = os.path.join(
+        directory,
+        '.%s.%s.tmp' % (os.path.basename(status_path), secrets.token_hex(8)),
+    )
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
+    flags |= getattr(os, 'O_NOFOLLOW', 0)
+    descriptor = os.open(temporary_path, flags, 0o600)
+    try:
+        with os.fdopen(descriptor, 'w', encoding='utf-8') as status_file:
+            json.dump(status, status_file)
+        os.replace(temporary_path, status_path)
+        os.chmod(status_path, 0o600)
+    finally:
+        try:
+            os.unlink(temporary_path)
+        except FileNotFoundError:
+            pass
+
+
+def parse_wordpress_status(status_text):
+    """Parse the JSON status format while leaving legacy text statuses alone."""
+    try:
+        status = json.loads(status_text)
+    except (TypeError, ValueError):
+        return None
+    if not isinstance(status, dict) or status.get('state') not in (
+            'running', 'success', 'failed'):
+        return None
+    try:
+        progress = int(status.get('progress', 0))
+    except (TypeError, ValueError, OverflowError):
+        progress = 0
+    return {
+        'state': status['state'],
+        'progress': max(0, min(100, progress)),
+        'message': str(status.get('message') or 'WordPress installation is running.')[:300],
+        'error': str(status.get('error') or '')[:700],
+        'site_url': str(status.get('site_url') or '')[:500],
+        'admin_url': str(status.get('admin_url') or '')[:500],
+    }
+
+
+def redact_wordpress_error(message, *secrets_to_redact):
+    """Keep install diagnostics useful without echoing submitted credentials."""
+    safe_message = str(message or '')
+    for secret in secrets_to_redact:
+        if secret is not None and str(secret):
+            safe_message = safe_message.replace(str(secret), '[redacted]')
+    return safe_message[:1000]
 
 
 def select_wordpress_version(offers):
@@ -22,6 +123,121 @@ def wordpress_php_change_required(current_binary, required_binary):
     current = os.path.normpath(str(current_binary or ''))
     required = os.path.normpath(str(required_binary or ''))
     return not current or current != required
+
+
+def build_wordpress_install_path(document_root, relative_path=''):
+    """Resolve an install path and reject traversal or symlink escapes."""
+    if not isinstance(document_root, str) or not os.path.isabs(document_root):
+        raise ValueError('The website document root is invalid.')
+    relative_path = str(relative_path or '').strip()
+    if (relative_path.startswith('/') or relative_path.endswith('/')
+            or '\x00' in relative_path or '\\' in relative_path):
+        raise ValueError('The WordPress path contains unsupported characters.')
+    components = relative_path.split('/') if relative_path else []
+    if any(
+        not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,127}', part)
+        or '..' in part or part.endswith('.')
+        for part in components
+    ):
+        raise ValueError('The WordPress path must stay inside the document root.')
+
+    root = os.path.realpath(document_root)
+    target = root
+    for component in components:
+        target = os.path.join(target, component)
+        if os.path.islink(target):
+            raise ValueError('The WordPress path cannot contain symbolic links.')
+    target = os.path.realpath(target)
+    try:
+        if os.path.commonpath([root, target]) != root:
+            raise ValueError('The WordPress path must stay inside the document root.')
+    except ValueError:
+        raise ValueError('The WordPress path must stay inside the document root.')
+    return target.rstrip('/') + '/'
+
+
+def wordpress_directory_allows_install(path):
+    """Allow only an empty folder or CyberPanel's common placeholder page."""
+    if os.path.islink(path) or not os.path.isdir(path):
+        return False
+    try:
+        entries = os.listdir(path)
+    except OSError:
+        return False
+    if not entries:
+        return True
+    return (
+        entries == ['index.html']
+        and not os.path.islink(os.path.join(path, 'index.html'))
+        and os.path.isfile(os.path.join(path, 'index.html'))
+    )
+
+
+def cleanup_wordpress_install_path(document_root, install_path,
+                                  preexisting_entries, created_directories):
+    """Remove only top-level entries absent from the pre-install snapshot."""
+    root = os.path.realpath(document_root)
+    target_argument = os.path.abspath(install_path.rstrip('/') or '/')
+    if os.path.islink(target_argument):
+        return
+    target = os.path.realpath(target_argument)
+    try:
+        inside_root = os.path.commonpath([root, target]) == root
+    except ValueError:
+        inside_root = False
+    if not inside_root:
+        return
+
+    if os.path.isdir(target):
+        for entry in os.listdir(target):
+            if entry in preexisting_entries:
+                continue
+            created_path = os.path.join(target, entry)
+            if os.path.islink(created_path):
+                os.unlink(created_path)
+            elif os.path.isdir(created_path):
+                shutil.rmtree(created_path)
+            else:
+                os.unlink(created_path)
+
+    if target != root and target_argument in created_directories:
+        try:
+            os.rmdir(target)
+        except OSError:
+            pass
+
+    for created_directory in created_directories:
+        real_directory = os.path.realpath(created_directory)
+        try:
+            inside_root = os.path.commonpath([root, real_directory]) == root
+        except ValueError:
+            inside_root = False
+        if (inside_root and real_directory != root
+                and not os.path.islink(created_directory)):
+            try:
+                os.rmdir(real_directory)
+            except OSError:
+                pass
+
+
+def wordpress_certificate_is_current(certificate_path, now=None):
+    """Return true only when the site's installed PEM certificate is current."""
+    try:
+        from OpenSSL import crypto
+        with open(certificate_path, 'rb') as certificate_file:
+            certificate = crypto.load_certificate(
+                crypto.FILETYPE_PEM, certificate_file.read()
+            )
+        now = now or datetime.utcnow()
+        not_before = datetime.strptime(
+            certificate.get_notBefore().decode('ascii'), '%Y%m%d%H%M%SZ'
+        )
+        not_after = datetime.strptime(
+            certificate.get_notAfter().decode('ascii'), '%Y%m%d%H%M%SZ'
+        )
+        return not_before <= now < not_after
+    except Exception:
+        return False
 
 
 def build_directory_probe(path):

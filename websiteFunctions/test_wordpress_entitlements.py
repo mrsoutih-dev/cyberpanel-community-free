@@ -9,6 +9,8 @@ from types import SimpleNamespace
 import unittest
 from unittest import mock
 
+from plogical.wordpressInstallerUtilities import parse_wordpress_status
+
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = (
     'WPCreate', 'ListWPSites', 'WPHome', 'RestoreHome', 'RemoteBackupConfig',
@@ -52,6 +54,8 @@ def load_wordpress_manager():
         'JsonResponse': lambda data: Response(json.dumps(data)),
         'redirect': lambda target: Response(status=302, location=target),
         'randint': lambda lower, upper: lower, 're': re, 'shlex': shlex,
+        'create_wordpress_status_file': lambda: '/home/cyberpanel/123456789',
+        'parse_wordpress_status': parse_wordpress_status,
     }
     premium = ast.parse((ROOT / 'plogical/premiumEntitlements.py').read_text())
     premium.body = [node for node in premium.body if isinstance(node, ast.FunctionDef)]
@@ -66,6 +70,9 @@ def load_wordpress_manager():
     version.body = [node for node in version.body
                     if isinstance(node, (ast.FunctionDef, ast.Assign))]
     exec(compile(version, 'wordpressInstallerUtilities.py', 'exec'), namespace)
+    # The view creates its status file before starting the background worker.
+    # Keep that side effect inert in this AST-based manager test harness.
+    namespace['create_wordpress_status_file'] = lambda: '/home/cyberpanel/123456789'
     module = ast.parse((ROOT / 'websiteFunctions/website.py').read_text())
     module.body = [node for node in module.body if isinstance(node, ast.ClassDef)
                    and node.name == 'WebsiteManager']
@@ -155,6 +162,60 @@ class WordPressEntitlementTests(unittest.TestCase):
         self.assertEqual(installer.call_args.args[1]['WPVersion'], '7.0.2')
         installer.return_value.start.assert_called_once_with()
         self.acl.CheckForPremFeature.assert_called_once_with('community:wordpress-manager')
+
+    def test_paid_new_site_deployment_passes_apache_backend_to_worker(self):
+        self.prepare_paid()
+        data = {
+            'domain': 'new.example.test', 'WPVersion': '7.0.2',
+            'title': 'New site', 'pluginbucket': '-1', 'adminUser': 'wpadmin',
+            'Email': 'admin@example.test', 'PasswordByPass': 'inert-password',
+            'AutomaticUpdates': 'Minor and Security Updates',
+            'Plugins': 'Enabled', 'Themes': 'Enabled',
+            'websiteOwner': 'admin', 'package': 'Default', 'home': '1',
+            'path': '', 'apacheBackend': 1,
+        }
+
+        result = self.manager().submitWorpressCreation(userID=7, data=data)
+
+        self.assertEqual(json.loads(result.content)['status'], 1)
+        installer = self.services['ApplicationInstaller']
+        self.assertEqual(installer.call_args.args[0], 'wordpressInstallNew')
+        self.assertEqual(installer.call_args.args[1]['apacheBackend'], 1)
+        installer.return_value.start.assert_called_once_with()
+
+    def test_new_site_request_removes_status_file_if_worker_cannot_start(self):
+        self.prepare_paid()
+        self.services['ApplicationInstaller'].return_value.start.side_effect = RuntimeError(
+            'thread start failed'
+        )
+        data = {
+            'domain': 'new.example.test', 'WPVersion': '7.0.2',
+            'title': 'New site', 'pluginbucket': '-1', 'adminUser': 'wpadmin',
+            'Email': 'admin@example.test', 'PasswordByPass': 'inert-password',
+            'AutomaticUpdates': 'Minor and Security Updates',
+            'Plugins': 'Enabled', 'Themes': 'Enabled',
+            'websiteOwner': 'admin', 'package': 'Default', 'home': '1',
+            'path': '', 'apacheBackend': 1,
+        }
+
+        result = self.manager().submitWorpressCreation(userID=7, data=data)
+
+        self.assertEqual(json.loads(result.content)['status'], 0)
+        self.services['os'].unlink.assert_called_once_with(
+            '/home/cyberpanel/123456789'
+        )
+
+    def test_existing_site_request_removes_status_file_if_version_lookup_fails(self):
+        self.prepare_paid()
+        self.services['requests'].get.side_effect = RuntimeError('API unavailable')
+
+        result = self.manager().installWordpress(7, install_data())
+
+        self.assertEqual(json.loads(result.content)['installStatus'], 0)
+        self.services['ApplicationInstaller'].assert_not_called()
+        self.services['os'].unlink.assert_called_once_with(
+            '/home/cyberpanel/123456789'
+        )
 
     def test_paid_does_not_bypass_existing_site_ownership(self):
         self.prepare_paid(ownership=0)

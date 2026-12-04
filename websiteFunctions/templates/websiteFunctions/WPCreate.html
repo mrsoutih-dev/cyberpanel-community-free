@@ -3,7 +3,7 @@
 {% block module_scripts %}<script defer src="{% static 'websiteFunctions/websiteFunctions.js' %}?v={{ CP_VERSION }}-community-1"></script>{% endblock %}
 {% load i18n %}
 {% load static %}
-{% block title %}{% trans "Deploy WordPress - CyberPanel" %}{% endblock %}
+{% block title %}{% trans "Deploy WordPress - TajilPanel" %}{% endblock %}
 
 {% block header_scripts %}
 <style>
@@ -816,6 +816,15 @@
                         <i class="fas fa-check-circle"></i>
                         <div>
                             <strong>{% trans "Success!" %}</strong> {% trans "WordPress site has been successfully deployed." %}
+                            <p ng-if="deployedSiteUrl" style="margin: 10px 0 0;">
+                                <a ng-href="{$ deployedSiteUrl $}" target="_blank" rel="noopener">
+                                    {% trans "Open website" %}
+                                </a>
+                                <span aria-hidden="true"> · </span>
+                                <a ng-href="{$ wordPressAdminUrl $}" target="_blank" rel="noopener">
+                                    {% trans "Open WordPress Admin" %}
+                                </a>
+                            </p>
                         </div>
                     </div>
 

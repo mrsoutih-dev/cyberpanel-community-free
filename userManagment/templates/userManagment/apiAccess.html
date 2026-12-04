@@ -1,6 +1,6 @@
 {% extends "baseTemplate/index.html" %}
 {% load i18n %}
-{% block title %}{% trans "API Access for User - CyberPanel" %}{% endblock %}
+{% block title %}{% trans "API Access for User - TajilPanel" %}{% endblock %}
 {% block content %}
 
     {% load static %}
@@ -192,7 +192,7 @@
                 </h3>
                 <div class="info-box">
                     <h4><i class="fa fa-info-circle"></i> {% trans "Important Information" %}</h4>
-                    <p>{% trans "API access allows external applications to interact with CyberPanel on behalf of users. This includes cloud platform connections, third-party modules, and automated tools." %}</p>
+                    <p>{% trans "API access allows external applications to interact with TajilPanel on behalf of users. This includes cloud platform connections, third-party modules, and automated tools." %}</p>
                 </div>
                 <form action="/" class="form-horizontal">
                     <div class="form-group">
@@ -245,7 +245,7 @@
                     <div ng-if="apiToken" class="form-group mt-4">
                         <label class="form-label">{% trans "API Key" %}</label>
                         <input type="text" class="form-control" ng-model="apiToken" readonly autocomplete="off">
-                        <p class="help-text">{% trans "Copy this key now and store it securely. Accounts with 2FA must also provide a current verification code in the X-CyberPanel-OTP header." %}</p>
+                        <p class="help-text">{% trans "Copy this key now and store it securely. Accounts with 2FA must also provide a current verification code in the X-TajilPanel-OTP header." %}</p>
                     </div>
                     <div class="form-group mt-4">
                         <button type="button" ng-click="saveChanges()" class="btn btn-primary btn-lg">

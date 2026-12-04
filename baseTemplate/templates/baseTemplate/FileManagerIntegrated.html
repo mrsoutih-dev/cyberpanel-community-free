@@ -1,6 +1,6 @@
 {% extends "baseTemplate/index.html" %}
 {% load i18n %}
-{% block title %}{% trans "Root File Manager - CyberPanel" %}{% endblock %}
+{% block title %}{% trans "Root File Manager - TajilPanel" %}{% endblock %}
 
 {% block header_scripts %}
     {% load static %}
@@ -130,7 +130,7 @@
         
         .fm-toolbar .nav-link:hover {
             background: white;
-            color: #5856d6;
+            color: var(--accent-color, #e66d3d);
             box-shadow: 0 2px 4px rgba(0,0,0,0.05);
         }
         
@@ -194,7 +194,7 @@
         }
         
         #treeView .list-group-item i {
-            color: #5856d6;
+            color: var(--accent-color, #e66d3d);
         }
         
         /* File list section */
@@ -229,7 +229,7 @@
         
         .file-nav a:hover {
             background: white;
-            color: #5856d6;
+            color: var(--accent-color, #e66d3d);
         }
         
         /* File table */
@@ -320,7 +320,7 @@
         }
         
         .modal .btn-primary {
-            background: #5856d6;
+            background: var(--accent-color, #e66d3d);
             color: white;
         }
         
@@ -336,7 +336,7 @@
         
         .modal .btn-secondary:hover {
             background: #d4d6ff;
-            color: #5856d6;
+            color: var(--accent-color, #e66d3d);
         }
         
         /* Upload box styles */
@@ -350,12 +350,12 @@
         }
         
         .my-drop-zone:hover {
-            border-color: #5856d6;
+            border-color: var(--accent-color, #e66d3d);
             background: #f8f9ff;
         }
         
         .nv-file-over {
-            border-color: #5856d6;
+            border-color: var(--accent-color, #e66d3d);
             background: #f8f9ff;
         }
         
@@ -368,7 +368,7 @@
         }
         
         .progress-bar {
-            background: #5856d6;
+            background: var(--accent-color, #e66d3d);
             transition: width 0.3s ease;
         }
         
@@ -396,7 +396,7 @@
         
         #rightClick .list-group-item:hover {
             background: #f8f9ff;
-            color: #5856d6;
+            color: var(--accent-color, #e66d3d);
         }
         
         #rightClick a {
@@ -587,7 +587,7 @@
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div id="uploadBoxLabel" class="modal-header">
-                <h5 class="modal-title">{% trans "Upload File" %} - <a target="_blank" rel="noopener" href="https://cyberpanel.net/KnowledgeBase/home/website-file-manager/" title="">{% trans "Upload Limits" %}</a></h5>
+                <h5 class="modal-title">{% trans "Upload File" %}: {% trans "Upload Limits" %}</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>

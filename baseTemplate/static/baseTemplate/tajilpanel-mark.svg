@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">TajilPanel</title>
+  <defs>
+    <linearGradient id="tajil" x1="12" y1="12" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFB36B"/>
+      <stop offset="1" stop-color="#EE6848"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="17" fill="#17172B"/>
+  <path d="M13 17h37l-8 9H29L17 39h10l-7 8H10l-5-5 18-18h-4z" fill="url(#tajil)"/>
+  <path d="M34 34h17l-8 8H27z" fill="#C9F27A"/>
+  <circle cx="49" cy="15" r="3" fill="#C9F27A"/>
+</svg>

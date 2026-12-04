@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 450" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">TajilPanel hosting workspace</title>
+  <desc id="desc">A hosting dashboard with website status, storage, and deployment cards.</desc>
+  <defs>
+    <linearGradient id="surface" x1="94" y1="44" x2="526" y2="398" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F1EDF8"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="230" y1="91" x2="426" y2="349" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFB36B"/>
+      <stop offset="1" stop-color="#EE6848"/>
+    </linearGradient>
+    <filter id="shadow" x="15" y="15" width="610" height="435" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="19"/>
+    </filter>
+  </defs>
+  <ellipse cx="322" cy="359" fill="#111126" fill-opacity=".16" filter="url(#shadow)" rx="217" ry="46"/>
+  <circle cx="493" cy="103" r="55" fill="#C9F27A" fill-opacity=".5"/>
+  <circle cx="120" cy="331" r="37" fill="#EE6848" fill-opacity=".14"/>
+  <rect x="68" y="58" width="504" height="314" rx="24" fill="#17172B"/>
+  <rect x="80" y="70" width="480" height="290" rx="16" fill="url(#surface)"/>
+  <path d="M80 86c0-8.837 7.163-16 16-16h448c8.837 0 16 7.163 16 16v35H80V86Z" fill="#24243B"/>
+  <circle cx="101" cy="94" r="5" fill="#EE6848"/>
+  <circle cx="119" cy="94" r="5" fill="#FFB36B"/>
+  <circle cx="137" cy="94" r="5" fill="#C9F27A"/>
+  <rect x="169" y="88" width="235" height="12" rx="6" fill="#41415A"/>
+  <rect x="99" y="145" width="105" height="193" rx="13" fill="#25253D"/>
+  <rect x="113" y="160" width="76" height="9" rx="4.5" fill="#F5F1FA" fill-opacity=".9"/>
+  <rect x="113" y="187" width="62" height="7" rx="3.5" fill="#A9A8BC"/>
+  <rect x="113" y="209" width="70" height="7" rx="3.5" fill="#A9A8BC"/>
+  <rect x="113" y="231" width="54" height="7" rx="3.5" fill="#A9A8BC"/>
+  <rect x="113" y="253" width="67" height="7" rx="3.5" fill="#A9A8BC"/>
+  <rect x="113" y="291" width="76" height="30" rx="8" fill="#3D365C"/>
+  <rect x="220" y="145" width="158" height="89" rx="14" fill="#FFFFFF"/>
+  <rect x="237" y="161" width="70" height="8" rx="4" fill="#A4A2B3"/>
+  <path d="m239 210 27-22 22 12 31-25 39 22" stroke="#EE6848" stroke-linecap="round" stroke-linejoin="round" stroke-width="6"/>
+  <circle cx="358" cy="197" r="5" fill="#C9F27A"/>
+  <rect x="391" y="145" width="151" height="89" rx="14" fill="#FFFFFF"/>
+  <rect x="408" y="161" width="77" height="8" rx="4" fill="#A4A2B3"/>
+  <rect x="408" y="185" width="115" height="9" rx="4.5" fill="#EBE8F1"/>
+  <rect x="408" y="185" width="83" height="9" rx="4.5" fill="#EE6848"/>
+  <rect x="408" y="207" width="115" height="9" rx="4.5" fill="#EBE8F1"/>
+  <rect x="408" y="207" width="67" height="9" rx="4.5" fill="#C9F27A"/>
+  <rect x="220" y="250" width="322" height="88" rx="14" fill="#FFFFFF"/>
+  <rect x="238" y="267" width="101" height="8" rx="4" fill="#A4A2B3"/>
+  <circle cx="246" cy="304" r="13" fill="#FFF0E8"/>
+  <path d="m240 304 4 4 8-9" stroke="#EE6848" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"/>
+  <rect x="270" y="300" width="109" height="8" rx="4" fill="#5F5D70"/>
+  <rect x="270" y="315" width="78" height="6" rx="3" fill="#C4C1CE"/>
+  <rect x="431" y="293" width="91" height="30" rx="10" fill="url(#accent)"/>
+  <path d="M278 373h84l31 22H247l31-22Z" fill="#D9D5E2"/>
+  <path d="M244 395h153" stroke="#A6A2B4" stroke-linecap="round" stroke-width="5"/>
+  <path d="m513 324 10 20 22 3-16 14 4 21-20-10-19 10 4-21-16-14 22-3 9-20Z" fill="#EE6848"/>
+  <path d="M501 144h32M517 128v32" stroke="#17172B" stroke-linecap="round" stroke-opacity=".4" stroke-width="4"/>
+</svg>

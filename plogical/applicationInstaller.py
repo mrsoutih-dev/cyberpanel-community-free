@@ -2,7 +2,6 @@
 import argparse
 import json
 import os, sys
-import shutil
 import shlex
 import time
 import re
@@ -36,7 +35,14 @@ from plogical.wordpressInstallerUtilities import (
     build_wordpress_config_command,
     build_wordpress_site_install_command,
     build_wordpress_core_install_command,
+    build_wordpress_install_path,
+    cleanup_wordpress_install_path,
+    create_wordpress_status_file,
     directory_allows_install,
+    redact_wordpress_error,
+    write_wordpress_status,
+    wordpress_certificate_is_current,
+    wordpress_directory_allows_install,
     wordpress_php_change_required,
 )
 from plogical.appDeployment import (
@@ -808,8 +814,19 @@ class ApplicationInstaller(multi.Thread):
             logging.writeToFile(str(msg) + '[ApplicationInstallerdbCreation]')
 
     def installWordPress(self):
+        dbName = None
+        dbUser = None
+        dbPassword = None
+        finalPath = None
+        documentRoot = None
+        createdDirectoryPaths = []
+        preexistingEntries = None
         try:
-            logging.writeToFile(f"installWordPress started with extraArgs: {self.extraArgs}")
+            # Do not log extraArgs: it contains the submitted WP admin password.
+            logging.writeToFile(
+                'installWordPress started for domain: %s' %
+                str(self.extraArgs.get('domainName', 'unknown'))
+            )
             
             domainName = self.extraArgs['domainName']
             home = self.extraArgs['home']
@@ -819,8 +836,15 @@ class ApplicationInstaller(multi.Thread):
             adminUser = self.extraArgs['adminUser']
             adminPassword = self.extraArgs['adminPassword']
             adminEmail = self.extraArgs['adminEmail']
+            dbName = None
+            dbUser = None
             
             logging.writeToFile(f"installWordPress - domain: {domainName}, home: {home}, status: {tempStatusPath}")
+
+            # The status endpoint can be polled as soon as the request returns.
+            # Write a readable initial state before checking/installing WP-CLI.
+            with open(tempStatusPath, 'w') as statusFile:
+                statusFile.write('Checking WP-CLI,0')
 
             FNULL = open(os.devnull, 'w')
 
@@ -883,64 +907,53 @@ class ApplicationInstaller(multi.Thread):
                 phpUtilities.InstallSaidPHP('83')
 
 
-            finalPath = ''
-            self.permPath = ''
-
-            try:
-                website = ChildDomains.objects.get(domain=domainName)
-                externalApp = website.master.externalApp
-                self.masterDomain = website.master.domain
-
-                if home == '0':
-                    path = self.extraArgs['path']
-                    finalPath = website.path.rstrip('/') + "/" + path + "/"
-                else:
-                    finalPath = website.path
-
-                if website.master.package.dataBases > website.master.databases_set.all().count():
-                    pass
-                else:
-                    raise BaseException("Maximum database limit reached for this website.")
-
-                statusFile = open(tempStatusPath, 'w')
-                statusFile.writelines('Setting up Database,20')
-                statusFile.close()
-
-                dbName, dbUser, dbPassword = self.dbCreation(tempStatusPath, website.master)
-                self.permPath = website.path
-            except BaseException as msg:
-
+            childDomain = ChildDomains.objects.filter(
+                domain=domainName
+            ).select_related('master').first()
+            if childDomain is not None:
+                website = childDomain.master
+                documentRoot = childDomain.path
+            else:
                 website = Websites.objects.get(domain=domainName)
-                externalApp = website.externalApp
-                self.masterDomain = website.domain
+                documentRoot = '/home/%s/public_html/' % website.domain
 
-                if home == '0':
-                    path = self.extraArgs['path']
-                    finalPath = "/home/" + domainName + "/public_html/" + path + "/"
-                else:
-                    finalPath = "/home/" + domainName + "/public_html/"
+            externalApp = website.externalApp
+            self.masterDomain = website.domain
+            if website.package.dataBases <= website.databases_set.all().count():
+                raise BaseException('Maximum database limit reached for this website.')
 
-                ### check if index file then delete
+            relativePath = self.extraArgs.get('path', '') if home == '0' else ''
+            finalPath = build_wordpress_install_path(documentRoot, relativePath)
+            documentRoot = os.path.realpath(documentRoot)
+            if os.path.lexists(finalPath):
+                if not wordpress_directory_allows_install(finalPath):
+                    raise BaseException(
+                        'The selected document root already contains files. Choose an empty folder.'
+                    )
+                preexistingEntries = set(os.listdir(finalPath))
+            else:
+                preexistingEntries = set()
+                candidate = finalPath.rstrip('/')
+                while candidate != documentRoot and not os.path.lexists(candidate):
+                    createdDirectoryPaths.append(candidate)
+                    parent = os.path.dirname(candidate)
+                    if parent == candidate:
+                        break
+                    candidate = parent
 
-                IndexFile = f'{finalPath}index.html'
-
-                command = f'rm -f {IndexFile}'
-                ProcessUtilities.executioner(command, externalApp)
-
-                if website.package.dataBases > website.databases_set.all().count():
+            statusFile = open(tempStatusPath, 'w')
+            statusFile.writelines('Setting up Database,20')
+            statusFile.close()
+            databaseResult = self.dbCreation(tempStatusPath, website)
+            if not isinstance(databaseResult, tuple) or len(databaseResult) != 3:
+                databaseError = 'Database creation failed.'
+                try:
+                    with open(tempStatusPath, 'r', encoding='utf-8', errors='replace') as statusFile:
+                        databaseError = statusFile.read().replace('[404]', '').strip() or databaseError
+                except OSError:
                     pass
-                else:
-                    raise BaseException("Maximum database limit reached for this website.")
-
-                statusFile = open(tempStatusPath, 'w')
-                statusFile.writelines('Setting up Database,20')
-                statusFile.close()
-
-                dbName, dbUser, dbPassword = self.dbCreation(tempStatusPath, website)
-                self.permPath = '/home/%s/public_html' % (website.domain)
-
-            command = "rm -rf " + finalPath + "index.html"
-            ProcessUtilities.executioner(command, externalApp)
+                raise BaseException(databaseError)
+            dbName, dbUser, dbPassword = databaseResult
 
             # Always use PHP 8.3 for WordPress installation
             FinalPHPPath = '/usr/local/lsws/lsphp83/bin/php'
@@ -958,17 +971,24 @@ class ApplicationInstaller(multi.Thread):
             # command = 'chmod 755 %s' % (self.permPath)
             # ProcessUtilities.executioner(command)
 
-            if finalPath.find("..") > -1:
-                raise BaseException("Specified path must be inside virtual host home.")
+            command = 'mkdir -p -- %s' % shlex.quote(finalPath)
+            mkdir_result = ProcessUtilities.outputExecutioner(
+                command, externalApp, retRequired=True
+            )
+            if isinstance(mkdir_result, tuple):
+                mkdir_succeeded, mkdir_output = mkdir_result
+            else:
+                mkdir_succeeded, mkdir_output = bool(mkdir_result), ''
+            if not mkdir_succeeded:
+                raise BaseException(
+                    'Could not create the WordPress document root: %s' %
+                    str(mkdir_output or '')[:500]
+                )
 
-            ### if directory already exists no issues.
-            command = 'mkdir -p ' + finalPath
-            ProcessUtilities.executioner(command, externalApp)
-
-            ## checking for directories/files
-
-            if self.dataLossCheck(finalPath, tempStatusPath, externalApp) == 0:
-                raise BaseException('Directory is not empty.')
+            if not wordpress_directory_allows_install(finalPath):
+                raise BaseException(
+                    'The selected document root already contains files. Choose an empty folder.'
+                )
 
             ####
 
@@ -984,7 +1004,9 @@ class ApplicationInstaller(multi.Thread):
             result = ProcessUtilities.outputExecutioner(command, externalApp)
 
             if os.path.exists(ProcessUtilities.debugPath):
-                logging.writeToFile(str(result))
+                logging.writeToFile(redact_wordpress_error(
+                    result, adminPassword, locals().get('dbPassword')
+                ))
 
             if result.find('Success:') == -1:
                 raise BaseException(result)
@@ -998,10 +1020,13 @@ class ApplicationInstaller(multi.Thread):
             command = build_wordpress_config_command(
                 FinalPHPPath, finalPath, dbName, dbUser, dbPassword,
                 '%s:%s' % (ApplicationInstaller.LOCALHOST, ApplicationInstaller.PORT))
-            result = ProcessUtilities.outputExecutioner(command, externalApp)
+            result = ProcessUtilities.outputExecutioner(
+                command, externalApp, sensitive=True)
 
             if os.path.exists(ProcessUtilities.debugPath):
-                logging.writeToFile(str(result))
+                logging.writeToFile(redact_wordpress_error(
+                    result, adminPassword, dbPassword
+                ))
 
             if result.find('Success:') == -1:
                 raise BaseException(result)
@@ -1011,7 +1036,7 @@ class ApplicationInstaller(multi.Thread):
             command = build_wordpress_config_password_command(
                 FinalPHPPath, finalPath, dbPassword)
             success, result = ProcessUtilities.outputExecutioner(
-                command, externalApp, retRequired=True)
+                command, externalApp, retRequired=True, sensitive=True)
             if not success:
                 raise BaseException('Unable to preserve the database password in wp-config.php.')
 
@@ -1021,16 +1046,58 @@ class ApplicationInstaller(multi.Thread):
             else:
                 finalURL = domainName
 
+            certificatePath = '/etc/letsencrypt/live/%s/fullchain.pem' % domainName
+            siteScheme = (
+                'https' if wordpress_certificate_is_current(certificatePath) else 'http'
+            )
             command = build_wordpress_site_install_command(
-                FinalPHPPath, finalPath, 'http://' + finalURL, blogTitle,
+                FinalPHPPath, finalPath, siteScheme + '://' + finalURL, blogTitle,
                 adminUser, adminPassword, adminEmail)
-            result = ProcessUtilities.outputExecutioner(command, externalApp)
+            result = ProcessUtilities.outputExecutioner(
+                command, externalApp, sensitive=True)
 
             if os.path.exists(ProcessUtilities.debugPath):
-                logging.writeToFile(str(result))
+                logging.writeToFile(redact_wordpress_error(
+                    result, adminPassword, dbPassword
+                ))
 
             if result.find('Success:') == -1:
                 raise BaseException(result)
+
+            statusFile = open(tempStatusPath, 'w')
+            statusFile.writelines('Configuring WordPress rewrite rules,70')
+            statusFile.close()
+
+            command = '%s -d error_reporting=0 /usr/bin/wp rewrite flush --hard --path=%s' % (
+                shlex.quote(FinalPHPPath), shlex.quote(finalPath)
+            )
+            result = ProcessUtilities.outputExecutioner(command, externalApp)
+            if result.find('Success:') == -1:
+                raise BaseException(
+                    'Could not configure WordPress rewrite rules: %s' % str(result)[:500]
+                )
+
+            apacheBackendEnabled = str(
+                self.extraArgs.get('apacheBackend', 0)
+            ).strip() == '1'
+            apacheConfigPath = os.path.join(
+                ApacheVhost.configBasePath, domainName + '.conf'
+            )
+            if os.path.isfile(apacheConfigPath):
+                apacheBackendEnabled = True
+            if apacheBackendEnabled:
+                htaccessPath = os.path.join(finalPath, '.htaccess')
+                command = "printf '\\nDirectoryIndex index.php index.html\\n' >> %s" % (
+                    shlex.quote(htaccessPath),
+                )
+                index_rule_written, index_rule_output = ProcessUtilities.outputExecutioner(
+                    command, externalApp, retRequired=True
+                )
+                if not index_rule_written:
+                    raise BaseException(
+                        'Could not prioritize the WordPress front controller: %s' %
+                        str(index_rule_output or '')[:500]
+                    )
 
             ##
 
@@ -1196,19 +1263,40 @@ class ApplicationInstaller(multi.Thread):
 
 
         except BaseException as msg:
-            # remove the downloaded files
-
-            if not os.path.exists(ProcessUtilities.debugPath):
-
+            if dbName and dbUser:
                 try:
-                    mysqlUtilities.deleteDatabase(dbName, dbUser)
-                    db = Databases.objects.get(dbName=dbName)
-                    db.delete()
-                except:
-                    pass
+                    databaseRemoval = mysqlUtilities.deleteDatabase(dbName, dbUser)
+                    if databaseRemoval != 1:
+                        raise RuntimeError(
+                            'The SQL database could not be removed. '
+                            'Its CyberPanel record was retained for review.'
+                        )
+                    db = Databases.objects.filter(dbName=dbName).first()
+                    if db is not None:
+                        db.delete()
+                except BaseException as cleanupError:
+                    logging.writeToFile(
+                        'Could not remove database created by failed WordPress deployment: %s' %
+                        redact_wordpress_error(cleanupError, dbPassword)
+                    )
 
+            if documentRoot and finalPath and preexistingEntries is not None:
+                try:
+                    cleanup_wordpress_install_path(
+                        documentRoot, finalPath, preexistingEntries,
+                        createdDirectoryPaths,
+                    )
+                except OSError as cleanupError:
+                    logging.writeToFile(
+                        'Could not remove the new WordPress directory: %s' %
+                        redact_wordpress_error(cleanupError, dbPassword)
+                    )
+
+            safe_error = redact_wordpress_error(
+                msg, self.extraArgs.get('adminPassword'), locals().get('dbPassword')
+            )
             statusFile = open(self.tempStatusPath, 'w')
-            statusFile.writelines(str(msg) + " [404]")
+            statusFile.writelines(safe_error + " [404]")
             statusFile.close()
             return 0
 
@@ -2138,175 +2226,230 @@ class ApplicationInstaller(multi.Thread):
             return 0
 
     def wordpressInstallNew(self):
-        try:
+        currentTemp = self.extraArgs.get('tempStatusPath')
+        domainName = self.extraArgs.get('domainName', '')
+        installStatusPath = None
+        websiteStatusPath = None
+        installWorker = None
+        progressState = {'percentage': 0}
+        credentials = (
+            self.extraArgs.get('adminPassword'),
+            self.extraArgs.get('PasswordByPass'),
+        )
 
-            from websiteFunctions.website import WebsiteManager
-            import json
-            tempStatusPath = self.data['tempStatusPath']
-            currentTemp = self.extraArgs['tempStatusPath']
-            statusFile = open(tempStatusPath, 'w')
-            statusFile.writelines('Creating Website...,10')
-            statusFile.close()
+        def setStatus(state, progress, message, error='', site_url='', admin_url=''):
+            progressState['percentage'] = max(
+                progressState['percentage'], max(0, min(100, int(progress)))
+            )
+            write_wordpress_status(
+                currentTemp, state, progressState['percentage'], message,
+                redact_wordpress_error(error, *credentials), site_url, admin_url,
+            )
 
-            progressState = {'percentage': 10}
-
-            def updateInstallerProgress(sourceStatus, phase, startPercent, endPercent):
-                lines = str(sourceStatus or '').splitlines()
-                sourceLine = lines[-1].strip() if lines else ''
-                label, separator, percentageText = sourceLine.rpartition(',')
-                try:
-                    sourcePercent = int(percentageText.strip()) if separator else 0
-                except (TypeError, ValueError):
-                    sourcePercent = 0
-                sourcePercent = max(0, min(100, sourcePercent))
-                mappedPercent = startPercent + int(round(
-                    (endPercent - startPercent) * sourcePercent / 100.0
-                ))
-                mappedPercent = max(progressState['percentage'], mappedPercent)
-                progressState['percentage'] = mappedPercent
-                statusLabel = label.strip() if separator and label.strip() else phase
-                with open(currentTemp, 'w') as statusFile:
-                    statusFile.write('%s: %s,%s' % (phase, statusLabel, mappedPercent))
-
-            DataToPass = {}
-
-            DataToPass['domainName'] = self.data['domainName']
-            DataToPass['adminEmail'] = self.data['adminEmail']
-            DataToPass['phpSelection'] = "PHP 8.3"
-            DataToPass['websiteOwner'] = self.data['websiteOwner']
-            DataToPass['package'] = self.data['package']
-            DataToPass['ssl'] = 1
-            DataToPass['dkimCheck'] = 1
-            DataToPass['openBasedir'] = 0
-            DataToPass['mailDomain'] = 1
-            DataToPass['apacheBackend'] = self.extraArgs['apacheBackend']
-            UserID = self.data['adminID']
-
-            if os.path.exists(ProcessUtilities.debugPath):
-                logging.writeToFile(f'Data passed to wordpressInstallNew is {str(DataToPass)}')
-
+        def updateInstallerProgress(sourceStatus, phase, startPercent, endPercent):
+            lines = str(sourceStatus or '').splitlines()
+            sourceLine = lines[-1].strip() if lines else ''
+            label, separator, percentageText = sourceLine.rpartition(',')
             try:
-                website = Websites.objects.get(domain=DataToPass['domainName'])
+                sourcePercent = int(percentageText.strip()) if separator else 0
+            except (TypeError, ValueError):
+                sourcePercent = 0
+            sourcePercent = max(0, min(100, sourcePercent))
+            mappedPercent = startPercent + int(round(
+                (endPercent - startPercent) * sourcePercent / 100.0
+            ))
+            mappedPercent = max(progressState['percentage'], mappedPercent)
+            statusLabel = label.strip() if separator and label.strip() else phase
+            setStatus('running', mappedPercent, '%s: %s' % (phase, statusLabel))
 
-                if website.phpSelection == 'PHP 7.3' or website.phpSelection == 'PHP 8.2':
+        def fail(message, detail=''):
+            safe_detail = redact_wordpress_error(detail, *credentials)
+            setStatus('failed', progressState['percentage'], message, safe_detail)
+
+        try:
+            import json
+            from websiteFunctions.website import WebsiteManager
+
+            setStatus('running', 2, 'Preparing WordPress deployment.')
+            dataToPass = {
+                'domainName': domainName,
+                'adminEmail': self.data['adminEmail'],
+                'phpSelection': 'PHP 8.3',
+                'websiteOwner': self.data['websiteOwner'],
+                'package': self.data['package'],
+                'ssl': 1,
+                'dkimCheck': 1,
+                'openBasedir': 0,
+                'mailDomain': 1,
+                'apacheBackend': self.extraArgs.get('apacheBackend', 0),
+            }
+            userID = self.data['adminID']
+
+            website = Websites.objects.filter(domain=domainName).first()
+            childDomain = None
+            if website is None:
+                childDomain = ChildDomains.objects.filter(
+                    domain=domainName
+                ).select_related('master').first()
+                if childDomain is not None:
+                    website = childDomain.master
+
+            if website is not None:
+                if website.phpSelection in ('PHP 7.3', 'PHP 8.2'):
                     website.phpSelection = 'PHP 8.3'
-                    website.save()
+                    website.save(update_fields=['phpSelection'])
 
                 admin = Administrator.objects.get(pk=self.extraArgs['adminID'])
-
-                if ACLManager.checkOwnership(website.domain, admin,
-                                             self.extraArgs['currentACL']) == 0:
-                    statusFile = open(tempStatusPath, 'w')
-                    statusFile.writelines('You dont own this site.[404]')
-                    statusFile.close()
+                if ACLManager.checkOwnership(
+                        website.domain, admin, self.extraArgs['currentACL']) == 0:
+                    fail('You do not own this website.')
                     return 0
-            except BaseException as msg:
-
-                if os.path.exists(ProcessUtilities.debugPath):
-                    logging.writeToFile(f'Error in finding existing site in wordpressInstallNew is {str(msg)}')
-
-                ab = WebsiteManager()
-                coreResult = ab.submitWebsiteCreation(UserID, DataToPass)
-                coreResult1 = json.loads((coreResult).content)
-
-                if coreResult1.get('status') != 1:
-                    errorMessage = (coreResult1.get('error_message')
-                                    or coreResult1.get('errorMessage')
+                updateInstallerProgress('Website is ready,100', 'Website', 10, 30)
+            else:
+                coreResult = WebsiteManager().submitWebsiteCreation(userID, dataToPass)
+                coreResultData = json.loads(coreResult.content)
+                if coreResultData.get('status') != 1:
+                    errorMessage = (coreResultData.get('error_message')
+                                    or coreResultData.get('errorMessage')
                                     or 'The website could not be created.')
-                    with open(currentTemp, 'w') as statusFile:
-                        statusFile.write('Failed to Create Website: error: %s. [404]' % errorMessage)
+                    fail('Website creation failed.', errorMessage)
                     return 0
 
-                logging.writeToFile("Creating website result....%s" % coreResult1)
-                reutrntempath = coreResult1['tempStatusPath']
-                while (1):
-                    lastLine = open(reutrntempath, 'r').read()
-                    if os.path.exists(ProcessUtilities.debugPath):
-                        logging.writeToFile("Info web creating lastline ....... %s" % lastLine)
-                    if lastLine.find('[200]') > -1:
-                        break
-                    elif lastLine.find('[404]') > -1:
-                        statusFile = open(currentTemp, 'w')
-                        statusFile.writelines('Failed to Create Website: error: %s. [404]' % lastLine)
-                        statusFile.close()
+                websiteStatusPath = coreResultData.get('tempStatusPath')
+                if not websiteStatusPath:
+                    fail('Website creation failed.', 'The website status file was not returned.')
+                    return 0
+                deadline = time.monotonic() + 3600
+                while True:
+                    if time.monotonic() >= deadline:
+                        fail('Website creation timed out.')
                         return 0
-                    else:
-                        updateInstallerProgress(lastLine, 'Creating Website', 10, 30)
-                        time.sleep(2)
-
-                statusFile = open(tempStatusPath, 'w')
-                statusFile.writelines('Installing WordPress....,30')
-                statusFile.close()
-
-            ## Install WordPress
-            ## get save pluginbucket
-
-            ###Get save plugin
-            SavedPlugins = False
-            AllPluginsList = []
-            try:
-                if (self.data['pluginbucket'] != 1):
-                    bucktobj = wpplugins.objects.get(pk=self.data['pluginbucket'])
-                    pluginlistt = json.loads(bucktobj.config)
-                    SavedPlugins = True
-                    for i in range(len(pluginlistt)):
-                        AllPluginsList.append(pluginlistt[i])
-            except BaseException as msg:
-                pass
-
-            currentTemp = self.extraArgs['tempStatusPath']
-            self.extraArgs['tempStatusPath'] = "/home/cyberpanel/" + str(randint(1000, 9999))
-            self.extraArgs['SavedPlugins'] = SavedPlugins
-            self.extraArgs['AllPluginsList'] = AllPluginsList
-            self.installWordPress()
-
-            while (1):
-                lastLine = open(self.extraArgs['tempStatusPath'], 'r').read()
-
-                if lastLine.find('[200]') > -1:
-                    break
-                elif lastLine.find('[404]') > -1:
-                    statusFile = open(currentTemp, 'w')
-                    statusFile.writelines('Failed to install WordPress: error: %s[404]' % lastLine)
-                    statusFile.close()
-                    return 0
-                else:
-                    updateInstallerProgress(lastLine, 'Installing WordPress', 30, 70)
+                    try:
+                        with open(websiteStatusPath, 'r', encoding='utf-8', errors='replace') as statusFile:
+                            lastLine = statusFile.read()
+                    except OSError:
+                        lastLine = ''
+                    if '[200]' in lastLine:
+                        updateInstallerProgress('Website is ready,100', 'Website', 10, 30)
+                        break
+                    if '[404]' in lastLine:
+                        fail('Website creation failed.', lastLine)
+                        return 0
+                    updateInstallerProgress(lastLine, 'Creating Website', 10, 30)
                     time.sleep(2)
 
-            statusFile = open(currentTemp, 'w')
-            statusFile.writelines('WordPress installed..,70')
-            statusFile.close()
+                website = Websites.objects.filter(domain=domainName).first()
+                if website is None:
+                    fail('Website creation finished, but CyberPanel could not find the new website.')
+                    return 0
 
-            webobj = Websites.objects.get(domain=self.extraArgs['domainName'])
+            savedPlugins = False
+            allPluginsList = []
+            try:
+                if str(self.data.get('pluginbucket', '-1')) not in ('-1', '0'):
+                    bucket = wpplugins.objects.get(pk=self.data['pluginbucket'])
+                    pluginList = json.loads(bucket.config)
+                    if isinstance(pluginList, list):
+                        savedPlugins = True
+                        allPluginsList = pluginList
+            except Exception as error:
+                logging.writeToFile(
+                    'Could not load WordPress plugin collection: %s' %
+                    redact_wordpress_error(error, *credentials)
+                )
 
-            if self.extraArgs['home'] == '0':
-                path = self.extraArgs['path']
-                finalPath = "/home/" + self.extraArgs['domainName'] + "/public_html/" + path + "/"
-                Finalurl = f'{self.extraArgs["domainName"]}/{path}'
+            installStatusPath = create_wordpress_status_file()
+            installArgs = dict(self.extraArgs)
+            installArgs['tempStatusPath'] = installStatusPath
+            installArgs['SavedPlugins'] = savedPlugins
+            installArgs['AllPluginsList'] = allPluginsList
+            installWorker = ApplicationInstaller('wordpress', installArgs)
+            installWorker.start()
+
+            deadline = time.monotonic() + 3600
+            while True:
+                if time.monotonic() >= deadline:
+                    fail('WordPress installation timed out.')
+                    return 0
+                try:
+                    with open(installStatusPath, 'r', encoding='utf-8', errors='replace') as statusFile:
+                        lastLine = statusFile.read()
+                except OSError:
+                    lastLine = ''
+
+                if '[200]' in lastLine:
+                    updateInstallerProgress('WordPress installation finished,100',
+                                             'Installing WordPress', 30, 92)
+                    break
+                if '[404]' in lastLine:
+                    fail('WordPress installation failed.', lastLine.rsplit('[404]', 1)[0].strip())
+                    return 0
+                if not installWorker.is_alive():
+                    fail('WordPress installer stopped before reporting a result.', lastLine)
+                    return 0
+
+                updateInstallerProgress(lastLine, 'Installing WordPress', 30, 92)
+                time.sleep(2)
+
+            installWorker.join(timeout=2)
+            if childDomain is None:
+                childDomain = ChildDomains.objects.filter(
+                    domain=domainName
+                ).select_related('master').first()
+            if childDomain is not None:
+                website = childDomain.master
+                rootPath = childDomain.path.rstrip('/') + '/'
             else:
-                finalPath = "/home/" + self.extraArgs['domainName'] + "/public_html/"
-                Finalurl = (self.extraArgs['domainName'])
+                website = Websites.objects.get(domain=domainName)
+                rootPath = '/home/%s/public_html/' % domainName
 
-            # installWordPress() has already registered this path, so reuse that
-            # row and apply the update policies chosen here rather than inserting
-            # a second one for the same site.
+            if self.extraArgs.get('home') == '0':
+                installPath = str(self.extraArgs.get('path', '')).strip('/')
+                finalPath = rootPath.rstrip('/') + '/' + installPath + '/'
+                finalUrl = '%s/%s' % (domainName, installPath)
+            else:
+                finalPath = rootPath
+                finalUrl = domainName
+
             wpobj = ApplicationInstaller.registerWordPressSite(
-                webobj, self.extraArgs['blogTitle'], finalPath, Finalurl,
+                website, self.extraArgs['blogTitle'], finalPath, finalUrl,
             )
             wpobj.AutoUpdates = self.extraArgs['updates']
             wpobj.PluginUpdates = self.extraArgs['Plugins']
             wpobj.ThemeUpdates = self.extraArgs['Themes']
             wpobj.save(update_fields=['AutoUpdates', 'PluginUpdates', 'ThemeUpdates'])
 
-            statusFile = open(currentTemp, 'w')
-            statusFile.writelines('WordPress installed..,[200]')
-            statusFile.close()
-
-
-        except BaseException as msg:
-            logging.writeToFile("Error WP web creating  ....... %s" % str(msg))
+            certPath = '/etc/letsencrypt/live/%s/fullchain.pem' % domainName
+            scheme = 'https' if wordpress_certificate_is_current(certPath) else 'http'
+            siteURL = '%s://%s' % (scheme, finalUrl)
+            setStatus(
+                'success', 100, 'WordPress installed successfully.',
+                site_url=siteURL, admin_url=siteURL.rstrip('/') + '/wp-admin/',
+            )
             return 0
+
+        except BaseException as error:
+            safe_error = redact_wordpress_error(error, *credentials)
+            logging.writeToFile('WordPress deployment failed: %s' % safe_error)
+            try:
+                fail('WordPress deployment failed.', safe_error)
+            except Exception as statusError:
+                logging.writeToFile(
+                    'Could not write WordPress failure status: %s' %
+                    redact_wordpress_error(statusError, *credentials)
+                )
+            return 0
+        finally:
+            if installStatusPath and installWorker is not None and not installWorker.is_alive():
+                try:
+                    os.unlink(installStatusPath)
+                except OSError:
+                    pass
+            if websiteStatusPath:
+                try:
+                    os.unlink(websiteStatusPath)
+                except OSError:
+                    pass
 
     def UpdateWPTheme(self):
         try:

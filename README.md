@@ -1,220 +1,44 @@
-# 🛠️ CyberPanel
+# TajilPanel
 
-Web Hosting Control Panel powered by OpenLiteSpeed, designed to simplify hosting management.
+TajilPanel is a hosting control panel distribution maintained under the TajilPanel name. It is built from the CyberPanel project and includes TajilPanel interface, deployment, and maintenance changes.
 
-> This checkout is an unofficial GPLv3 community fork. Features implemented in the tracked source that were gated by commercial entitlement checks are enabled in this branch. See [COMMUNITY_FORK.md](COMMUNITY_FORK.md) for scope and licensing boundaries.
+## Product and licensing
 
----
+TajilPanel is a product name, not a statement that the software must be offered at no charge. Hosting, support, installation, and separately developed services or add-ons may be sold under their own terms.
 
-## 🔧 Features & Services
+The source in this repository remains licensed under GPL-3.0. Rebranding, interface changes, and commercial pricing do not replace that license. When redistributing covered source or binaries, follow the license and preserve applicable copyright and attribution notices. See [TAJILPANEL.md](TAJILPANEL.md) and [LICENSE](LICENSE). Third-party software and services keep their own licenses.
 
-- 🔐 **Different User Access Levels** (via ACLs).
-- 🌌 **Auto SSL** for secure websites.
-- 💻 **FTP Server** for file transfers.
-- 🕒 **Light-weight DNS Server** (PowerDNS).
-- 🔐 **phpMyAdmin** to manage databases (MariaDB).
-- 📧 **Email Support** with integrated webmail.
-- 🕌 **File Manager** for quick file access.
-- 🌐 **PHP Management** made easy.
-- 🔒 **Firewall** (FirewallD & ConfigServer Firewall Integration).
-- 📀 **One-click Backups and Restores**.
-- 🐳 **Docker Management** with command execution capabilities.
-- 🤖 **One-click applications** — n8n and [Hermes Agent](guides/HERMES_AGENT_GUIDE.md) on their own domain with SSL.
-- 🤖 **AI-Powered Security Scanner** for enhanced protection.
-- 📊 **Monthly Bandwidth Reset** - Automatic bandwidth usage reset (Fixed in latest version).
+TajilPanel is an independent distribution and is not endorsed by or affiliated with the CyberPanel project.
 
----
+## Panel capabilities
 
-## 📖 **Documentation & Guides**
+This source includes website and domain management, SSL, PHP management, databases, DNS, email, backups, file management, a web terminal, WordPress tools, and application deployment from public GitHub repositories or uploaded files. Available features depend on the server platform and separately licensed components.
 
-CyberPanel comes with comprehensive documentation and step-by-step guides:
+## Upgrade an existing server
 
-- 📚 **[Complete Guides Index](guides/INDEX.md)** - All available documentation in one place
-- 🐳 **[Docker Command Execution](guides/Docker_Command_Execution_Guide.md)** - Execute commands in Docker containers
-- 🤖 **[AI Scanner Setup](guides/AIScannerDocs.md)** - Configure AI-powered security scanning
-- 📧 **[Mautic Installation](guides/MAUTIC_INSTALLATION_GUIDE.md)** - Email marketing platform setup
+The current updater is for an existing compatible installation. It updates the panel in place and does not provide a fresh server installer.
 
----
+~~~bash
+sudo curl -fsSL https://raw.githubusercontent.com/mrsoutih-dev/tajilpanel/community-free-addons/tajilpanel-update.sh -o /root/tajilpanel-update.sh
+sudo bash /root/tajilpanel-update.sh
+~~~
 
-## 🔢 Supported PHP Versions
+After the first run, update later with:
 
-CyberPanel supports a wide range of PHP versions across different operating systems:
+~~~bash
+sudo tajilpanel-update
+~~~
 
-### ☑️ **Currently Supported PHP Versions**
+The previous command name, cyberpanel-community-update, remains as a compatibility alias. Review the [upgrade guide](guides/TAJILPANEL_UPGRADE.md) before updating a production server. Create panel and database backups first; services may restart during an update.
 
-- **PHP 8.5** - Latest stable version (EOL: Dec 2028)
-- **PHP 8.4** - Stable version (EOL: Dec 2027)
-- **PHP 8.3** - Stable version (EOL: Dec 2027)
-- **PHP 8.2** - Stable version (EOL: Dec 2026)
-- **PHP 8.1** - Stable version (EOL: Dec 2025)
-- **PHP 8.0** - Legacy support (EOL: Nov 2023)
-- **PHP 7.4** - Legacy support (EOL: Nov 2022)
+## Deploy applications
 
-### 🔧 **Third-Party PHP Add-ons**
+Use the App Deployment page to publish a public GitHub repository, or upload/extract a ready-to-serve static or PHP application with File Manager. The current publisher does not run arbitrary build scripts or start Node.js and Python processes; those require a configured runtime or container.
 
-For additional PHP versions or specific requirements, you can install third-party packages:
+## Project files
 
-#### **Ubuntu/Debian**
-
-- **Ondrej's PPA**: Provides PHP 5.6 to 8.5
-- **Sury's PPA**: Alternative repository with latest PHP versions
-
-#### **RHEL-based Systems** (AlmaLinux, RockyLinux, CentOS, RHEL)
-
-- **Remi Repository**: Comprehensive PHP package collection
-- **EPEL Repository**: Additional packages for enterprise Linux
-
-#### **CloudLinux**
-
-- **CloudLinux PHP Selector**: Built-in tool for managing multiple PHP versions
-- **Remi Repository**: Additional PHP versions and extensions
-
-> **Note**: Third-party repositories may provide additional PHP versions beyond what's available in default repositories. Always verify compatibility with your specific use case.
-
----
-
-## 🌐 Supported Operating Systems
-
-CyberPanel runs on x86_64 architecture and supports the following operating systems:
-
-### **✅ Currently Supported**
-
-- **Ubuntu 24.04.3** - Supported until April 2029 ⭐ **NEW!**
-- **Ubuntu 22.04** - Supported until April 2027
-- **Ubuntu 20.04** - Supported until April 2025
-- **AlmaLinux 10** - Supported until May 2030 ⭐ **NEW!**
-- **AlmaLinux 9** - Supported until May 2032
-- **AlmaLinux 8** - Supported until May 2029
-- **RockyLinux 9** - Supported until May 2032
-- **RockyLinux 8** - Supported until May 2029
-- **RHEL 9** - Supported until May 2032
-- **RHEL 8** - Supported until May 2029
-- **CloudLinux 8** - Supported until May 2029
-- **CentOS 9** - Supported until May 2027
-
-### **🔧 Third-Party OS Support**
-
-Additional operating systems may be supported through third-party repositories or community efforts:
-
-- **Debian** - May work with Ubuntu-compatible packages
-- **openEuler** - Community-supported with limited testing
-- **Other RHEL derivatives** - May work with AlmaLinux/RockyLinux packages
-
-> **Note**: For unsupported operating systems, compatibility is not guaranteed. Always test in a non-production environment first.
-
----
-
-## ⚙️ Installation Instructions
-
-Install CyberPanel easily with the following command:
-
-```bash
-sh <(curl https://cyberpanel.net/install.sh || wget -O - https://cyberpanel.net/install.sh)
-```
-
-
----
-
-## 📊 Upgrading CyberPanel
-
-Update an existing installation of this community fork without uninstalling the panel:
-
-```bash
-sudo curl -fsSL https://raw.githubusercontent.com/mrsoutih-dev/cyberpanel-community-free/community-free-addons/communityPreUpgrade.sh -o /root/communityPreUpgrade.sh
-sudo bash /root/communityPreUpgrade.sh
-```
-
-This uses CyberPanel's in-place upgrade process and selects the community fork's `community-free-addons` branch. It preserves the existing server installation and website data. Read [the community upgrade guide](guides/COMMUNITY_FORK_UPGRADE.md) before upgrading a production server.
-
-The first run installs `/usr/local/bin/cyberpanel-community-update` for future updates. Run it later with `sudo cyberpanel-community-update`.
-
-To publish a ready-to-serve static or PHP application, open a site's **App Deployment** page and provide a public GitHub repository, or use the site's File Manager to upload or extract the application under `public_html/apps/<app-name>`. Node.js and Python services need a runtime or container configuration and are not started by this source publisher.
-
----
-
-## 🆕 Recent Updates & Fixes
-
-### **Bandwidth Reset Issue Fixed** (January 2025)
-- **Issue**: Monthly bandwidth usage was not resetting, causing cumulative values to grow indefinitely
-- **Solution**: Implemented automatic monthly bandwidth reset for all websites and child domains
-- **Affected OS**: All supported operating systems (Ubuntu, AlmaLinux, RockyLinux, RHEL, CloudLinux, CentOS)
-- **Manual Reset**: Use `/usr/local/CyberCP/scripts/reset_bandwidth.sh` for immediate reset
-- **Documentation**: See [Bandwidth Reset Fix Guide](to-do/cyberpanel-bandwidth-reset-fix.md)
-
-### **New Operating System Support Added** (January 2025)
-- **Ubuntu 24.04.3**: Full compatibility with latest Ubuntu LTS
-- **AlmaLinux 10**: Full compatibility with latest AlmaLinux release
-- **Long-term Support**: Both supported until 2029-2030
-
----
-
-## 📚 Resources
-
-- 🌐 [Official Site](https://cyberpanel.net)
-- ✏️ [Docs (New)](https://cyberpanel.net/KnowledgeBase/)
-- 🎓 [Docs (Old)](https://community.cyberpanel.net/docs)
-- 📖 [Additional Guides](guides/INDEX.md) - Detailed guides for Docker, AI Scanner, Mautic, and more
-- 📚 [Local Documentation](guides/) - All guides available in this repository
-- 🤝 [Contributing Guide](CONTRIBUTING.md) - How to contribute to CyberPanel development
-- ✅ [Changelog](https://cyberpanel.net/KnowledgeBase/home/change-logs/)
-- 💬 [Forums](https://community.cyberpanel.net)
-- 📢 [Discord](https://discord.gg/g8k8Db3)
-- 📵 [Facebook Group](https://www.facebook.com/groups/cyberpanel)
-- 🎥 [YouTube Channel](https://www.youtube.com/@Cyber-Panel)
-
-### 📖 **Quick Start Guides**
-
-- 🐳 [Docker Command Execution](guides/Docker_Command_Execution_Guide.md) - Execute commands in Docker containers
-- 🤖 [AI Scanner Setup](guides/AIScannerDocs.md) - Configure AI-powered security scanning
-- 📧 [Mautic Installation](guides/MAUTIC_INSTALLATION_GUIDE.md) - Email marketing platform setup
-- 📚 [All Guides Index](guides/INDEX.md) - Complete documentation hub
-
-### 🔗 **Direct Guide Links**
-
-| Feature     | Guide                                                      | Description                    |
-| ----------- | ---------------------------------------------------------- | ------------------------------ |
-| 🐳 Docker   | [Command Execution](guides/Docker_Command_Execution_Guide.md) | Execute commands in containers |
-| 🤖 Security | [AI Scanner](guides/AIScannerDocs.md)                         | AI-powered security scanning   |
-| 📧 Email    | [Mautic Setup](guides/MAUTIC_INSTALLATION_GUIDE.md)           | Email marketing platform       |
-| 📊 Bandwidth | [Reset Fix Guide](to-do/cyberpanel-bandwidth-reset-fix.md)    | Fix bandwidth reset issues     |
-| 📚 All      | [Complete Index](guides/INDEX.md)                             | Browse all available guides    |
-
----
-
-## 🧪 Testing
-
-CyberPanel includes an OLS feature test suite with 128 tests covering all custom OpenLiteSpeed features.
-
-### Running Tests
-
-```bash
-# On the target server, set up test data (once):
-bash tests/ols_test_setup.sh
-
-# Run the full 128-test suite:
-bash tests/ols_feature_tests.sh
-```
-
-### Test Coverage
-
-| Phase | Tests | Coverage |
-|-------|-------|----------|
-| Phase 1: Live Environment | 56 | Binary integrity, CyberPanel module, Auto-SSL, LE certificates, SSL listener auto-mapping, cert serving, HTTPS/HTTP, .htaccess processing, VHost config, origin headers, PHP config |
-| Phase 2: ReadApacheConf | 72 | Include/IncludeOptional, global tuning, listener creation, ProxyPass, IfModule, VHost creation, SSL dedup, Directory/Location blocks, PHP version detection, ScriptAlias, HTTP/HTTPS, process health, graceful restart |
-
----
-
-## 🔧 Troubleshooting
-
-### **Common Issues & Solutions**
-
-#### **Bandwidth Not Resetting Monthly**
-- **Issue**: Bandwidth usage shows cumulative values instead of monthly usage
-- **Solution**: Run the bandwidth reset script: `/usr/local/CyberCP/scripts/reset_bandwidth.sh`
-- **Prevention**: Ensure monthly cron job is running: `0 0 1 * * /usr/local/CyberCP/bin/python /usr/local/CyberCP/postfixSenderPolicy/client.py monthlyCleanup`
-
-
-#### **General Support**
-- Check logs: `/usr/local/lscp/logs/error.log`
-- Verify cron jobs: `crontab -l`
-- Test manual reset: Use provided scripts in `/usr/local/CyberCP/scripts/`
+- [TajilPanel project and licensing notes](TAJILPANEL.md)
+- [Upgrade guide](guides/TAJILPANEL_UPGRADE.md)
+- [Changelog](CHANGELOG.md)
+- [Guides index](guides/INDEX.md)
+- [Upstream CyberPanel source](https://github.com/usmannasir/cyberpanel)

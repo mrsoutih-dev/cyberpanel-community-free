@@ -1,7 +1,7 @@
 {% extends "baseTemplate/index.html" %}
 {% load i18n %}
 {% load static %}
-{% block title %}{% trans "Dashboard - CyberPanel" %}{% endblock %}
+{% block title %}{% trans "Dashboard - TajilPanel" %}{% endblock %}
 
 {% block header_scripts %}
 <link rel="stylesheet" type="text/css" href="{% static 'baseTemplate/css/dashboard.css' %}?v={{ CP_VERSION }}">
@@ -50,7 +50,7 @@
 
     <!-- Onboarding checklist (shown when there are no websites yet) -->
     <div class="cp-onboarding" ng-if="statsLoaded && (totalSites || 0) == 0">
-        <h3>{% trans "Get started with CyberPanel" %}</h3>
+        <h3>{% trans "Get started with TajilPanel" %}</h3>
         <p>{% trans "A few quick steps to get your hosting up and running." %}</p>
         <div class="cp-ob-steps">
             {% if admin or createWebsite %}
@@ -87,15 +87,15 @@
         </div>
     </div>
 
-    <!-- Dismissible Build Services promo card -->
+    <!-- Dismissible application deployment card -->
     <div class="cp-build-card" id="cp-build-card" hidden>
         <button class="cp-build-x" type="button" id="cp-build-card-x" aria-label="{% trans 'Dismiss' %}"><i class="fas fa-times"></i></button>
         <i class="fas fa-rocket cp-build-bg" aria-hidden="true"></i>
-        <h3>{% trans "Need an app or custom website built?" %}</h3>
-        <p>{% trans "CyberPanel offers professional development services — websites, web apps, Android & iOS apps, and custom software, delivered and deployed for you." %}</p>
+        <h3>{% trans "Ready to publish an application?" %}</h3>
+        <p>{% trans "Deploy a public GitHub repository or upload your application through File Manager from a website workspace." %}</p>
         <div class="cp-build-actions">
-            <a class="cp-build-btn primary" href="{% url 'buildServices' %}"><i class="fas fa-arrow-right"></i> {% trans "Explore Build Services" %}</a>
-            <a class="cp-build-btn ghost" href="https://cyberpanel.net/custom-development?utm_source=cyberpanel&utm_medium=panel&utm_campaign=dashboard_card" target="_blank" rel="noopener">{% trans "Get a quote" %}</a>
+            <a class="cp-build-btn primary" href="{% url 'listWebsites' %}"><i class="fas fa-arrow-right"></i> {% trans "Choose a website" %}</a>
+            <a class="cp-build-btn ghost" href="{% url 'buildServices' %}">{% trans "View deployment options" %}</a>
         </div>
     </div>
     <script>
@@ -404,7 +404,7 @@
                             {% trans "Unlock SSH Security Analysis" %}
                         </a>
                         <p style="margin: 15px 0 0 0; color: #94a3b8; font-size: 13px;">
-                            {% trans "Upgrade to CyberPanel Addons to access advanced security features" %}
+                            {% trans "Upgrade to TajilPanel Addons to access advanced security features" %}
                         </p>
                     </div>
                 </div>

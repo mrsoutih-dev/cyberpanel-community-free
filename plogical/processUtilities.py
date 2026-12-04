@@ -242,7 +242,7 @@ class ProcessUtilities(multi.Thread):
                 time.sleep(2)
 
     @staticmethod
-    def sendCommand(command, user=None, dir=None, retries=3):
+    def sendCommand(command, user=None, dir=None, retries=3, sensitive=False):
         """
         Send command to lscpd with retry mechanism
         
@@ -250,6 +250,7 @@ class ProcessUtilities(multi.Thread):
         :param user: User to run command as
         :param dir: Directory to run command in
         :param retries: Number of retry attempts if connection fails
+        :param sensitive: Do not write the command into debug logs
         """
         attempt = 0
         last_error = None
@@ -309,7 +310,9 @@ class ProcessUtilities(multi.Thread):
 
                 if os.path.exists(ProcessUtilities.debugPath):
                     # Log all commands for debugging
-                    logging.writeToFile(command)
+                    logging.writeToFile(
+                        '[sensitive command redacted]' if sensitive else command
+                    )
 
                 if dir == None:
                     sock.sendall((ProcessUtilities.token + command).encode('utf-8'))
@@ -329,7 +332,9 @@ class ProcessUtilities(multi.Thread):
 
                 if os.path.exists(ProcessUtilities.debugPath):
                     # Log all commands for debugging
-                    logging.writeToFile(command)
+                    logging.writeToFile(
+                        '[sensitive command redacted]' if sensitive else command
+                    )
 
                 sock.sendall(command.encode('utf-8'))
 
@@ -367,6 +372,8 @@ class ProcessUtilities(multi.Thread):
                             exit_code = "unknown"
                         # Log the actual command that was executed (without token)
                         clean_command = command.replace(ProcessUtilities.token, '').replace('-u %s ' % user if user else '', '').replace('-d %s ' % dir if dir else '', '').strip()
+                        if sensitive:
+                            clean_command = '[sensitive command redacted]'
                         logging.writeToFile(f"    └─ {clean_command} [Exit Code: {exit_code}]")
                     except Exception as e:
                         logging.writeToFile(f"    └─ Failed to log exit code: {str(e)}")
@@ -428,11 +435,13 @@ class ProcessUtilities(multi.Thread):
             return 0
 
     @staticmethod
-    def outputExecutioner(command, user=None, shell = None, dir = None, retRequired = None):
+    def outputExecutioner(command, user=None, shell=None, dir=None,
+                          retRequired=None, sensitive=False):
         try:
+            commandForLog = '[sensitive command redacted]' if sensitive else command
             if getpass.getuser() == 'root':
                 if os.path.exists(ProcessUtilities.debugPath):
-                    logging.writeToFile(command)
+                    logging.writeToFile(commandForLog)
 
                 if user!=None:
                     if not command.startswith('sudo'):
@@ -468,11 +477,16 @@ class ProcessUtilities(multi.Thread):
                 command = " ".join(command)
 
             if retRequired:
-                ret = ProcessUtilities.sendCommand(command, user)
+                ret = ProcessUtilities.sendCommand(
+                    command, user, sensitive=sensitive
+                )
 
                 # Check if we got any response
                 if not ret or len(ret) == 0:
-                    logging.writeToFile("Empty response from lscpd in outputExecutioner for command: %s" % command)
+                    logging.writeToFile(
+                        "Empty response from lscpd in outputExecutioner for command: %s"
+                        % commandForLog
+                    )
                     return 0, ""
                 
                 # Extract exit code from last character
@@ -492,17 +506,25 @@ class ProcessUtilities(multi.Thread):
                         exitCode = int(codecs.encode(exitCode.encode(), 'hex'))
                     
                     if os.path.exists(ProcessUtilities.debugPath):
-                        logging.writeToFile(f'Parsed exit code in outputExecutioner: {exitCode} for command: {command}')
+                        logging.writeToFile(
+                            'Parsed exit code in outputExecutioner: %s for command: %s'
+                            % (exitCode, commandForLog)
+                        )
                     
                     if exitCode == 0:
                         return 1, ret[:-1]
                     else:
                         return 0, ret[:-1]
                 except Exception as e:
-                    logging.writeToFile(f"Failed to parse exit code in outputExecutioner: {str(e)} for command: {command}")
+                    logging.writeToFile(
+                        'Failed to parse exit code in outputExecutioner: %s for command: %s'
+                        % (str(e), commandForLog)
+                    )
                     return 0, ret[:-1] if len(ret) > 1 else ""
             else:
-                return ProcessUtilities.sendCommand(command, user, dir)[:-1]
+                return ProcessUtilities.sendCommand(
+                    command, user, dir, sensitive=sensitive
+                )[:-1]
         except BaseException as msg:
             logging.writeToFile(str(msg) + "[outputExecutioner:188]")
 
@@ -593,4 +615,3 @@ class ProcessUtilities(multi.Thread):
             print("An error occurred:", e)
             logging.writeToFile(f"[fetch_latest_prestashop_version] An error occurred: {str(e)}")
         return None
-    

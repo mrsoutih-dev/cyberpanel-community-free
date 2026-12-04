@@ -1,6 +1,6 @@
 {% extends "baseTemplate/index.html" %}
 {% load i18n %}
-{% block title %}{% trans "Version Management - CyberPanel" %}*{% endblock %}
+{% block title %}{% trans "Version Management - TajilPanel" %}*{% endblock %}
 
 {% block content %}
 
@@ -263,29 +263,29 @@
         <div class="page-container">
             <div class="page-header">
                 <h1 class="page-title">{% trans "Version Management" %}</h1>
-                <p class="page-subtitle">{% trans "Here you can manage versions and check for updates to CyberPanel" %}</p>
+                <p class="page-subtitle">{% trans "Here you can manage versions and check for updates to TajilPanel" %}</p>
             </div>
             {% if Notecheck %}
             <div class="alert alert-warning">
                 <i class="fas fa-exclamation-triangle"></i>
-                <span>{% trans "A newer community fork update is available." %} <a href="https://github.com/mrsoutih-dev/cyberpanel-community-free/blob/community-free-addons/guides/COMMUNITY_FORK_UPGRADE.md">{% trans "View update instructions" %}</a></span>
+                <span>{% trans "A newer TajilPanel update is available." %} <a href="https://github.com/mrsoutih-dev/cyberpanel-community-free/blob/community-free-addons/guides/TAJILPANEL_UPGRADE.md">{% trans "View update instructions" %}</a></span>
             </div>
             {% endif %}
 
             <div class="content-card">
-                <h2 class="card-title">CyberPanel Version Control</h2>
+                <h2 class="card-title">TajilPanel Version Control</h2>
                 
                 <div class="form-group">
                     <label for="branchSelect" class="form-label">{% trans "Update source" %}</label>
                     <select ng-model="branchSelect" id="branchSelect" class="form-select">
-                        <option value="community-free-addons">{% trans "CyberPanel Community Fork" %}</option>
+                        <option value="community-free-addons">{% trans "TajilPanel stable channel" %}</option>
                     </select>
                 </div>
                 
                 <div class="btn-group">
                     <button type="button" ng-click="upgrade()" class="btn btn-primary">
                         <i class="fas fa-arrow-up"></i>
-                        {% trans "Update CyberPanel Community Fork" %}
+                        {% trans "Update TajilPanel" %}
                     </button>
                     <button type="button" onclick="window.location.reload()" class="btn btn-secondary">
                         <i class="fas fa-sync-alt"></i>

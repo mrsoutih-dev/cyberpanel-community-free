@@ -1,129 +1,88 @@
 {% extends "baseTemplate/index.html" %}
 {% load i18n %}
-{% load static %}
-{% block title %}{% trans "Build Services - CyberPanel" %}{% endblock %}
+{% block title %}{% trans "App Deployment - TajilPanel" %}{% endblock %}
 
-{# Static marketing page — no per-module JS needed #}
 {% block module_scripts %}{% endblock %}
 
 {% block content %}
-{% with BS_BASE="https://cyberpanel.net/custom-development" UTM="?utm_source=cyberpanel&utm_medium=panel&utm_campaign=build_services" %}
 <div class="dashboard-wrapper">
     <div class="dashboard-container">
-
-        <!-- Hero -->
-        <div class="cp-bs-hero">
-            <h1>{% trans "Need it built? Our team builds it for you." %}</h1>
-            <p>{% trans "Beyond hosting, CyberPanel offers full development services — websites, web apps, Android & iOS apps, and custom software. Tell us what you need and our engineers deliver it, fully managed and deployed on your CyberPanel server." %}</p>
-            <a class="cp-build-btn" href="{{ BS_BASE }}{{ UTM }}" target="_blank" rel="noopener">
-                <i class="fas fa-paper-plane" aria-hidden="true"></i> {% trans "Request a free quote" %}
+        <section class="cp-bs-hero">
+            <h1>{% trans "Bring your applications to TajilPanel" %}</h1>
+            <p>{% trans "Create a website, deploy a public GitHub repository, or upload your application through File Manager. Then manage its files, domain, SSL, and backups from one workspace." %}</p>
+            <a class="cp-build-btn" href="{% url 'listWebsites' %}">
+                <i class="fas fa-globe" aria-hidden="true"></i> {% trans "Open websites" %}
             </a>
-        </div>
+            <a class="cp-build-btn" href="{% url 'createWebsite' %}">
+                <i class="fas fa-circle-plus" aria-hidden="true"></i> {% trans "Create a website" %}
+            </a>
+        </section>
 
-        <!-- Service categories -->
-        <h2 class="section-title">{% trans "WHAT WE BUILD" %}</h2>
+        <h2 class="section-title">{% trans "DEPLOY AND MANAGE" %}</h2>
         <div class="cp-bs-grid">
-            <div class="cp-bs-svc">
-                <div class="cp-bs-ic"><i class="fas fa-globe"></i></div>
-                <h3>{% trans "Website Development" %}</h3>
-                <p>{% trans "Marketing sites, landing pages, and business websites — fast, responsive, SEO-ready, and deployed straight onto your server." %}</p>
-                <a class="cp-bs-link" href="{{ BS_BASE }}/web{{ UTM }}" target="_blank" rel="noopener">{% trans "Learn more" %} <i class="fas fa-arrow-right"></i></a>
-            </div>
+            <article class="cp-bs-svc">
+                <div class="cp-bs-ic"><i class="fab fa-github" aria-hidden="true"></i></div>
+                <h3>{% trans "Deploy from GitHub" %}</h3>
+                <p>{% trans "Open a website and connect a public repository to publish its application files." %}</p>
+                <a class="cp-bs-link" href="{% url 'listWebsites' %}">{% trans "Choose a website" %} <i class="fas fa-arrow-right"></i></a>
+            </article>
 
-            <div class="cp-bs-svc">
-                <div class="cp-bs-ic"><i class="fab fa-wordpress"></i></div>
-                <h3>{% trans "WordPress & eCommerce" %}</h3>
-                <p>{% trans "Custom WordPress themes, plugins, WooCommerce stores and migrations — built to perform on LiteSpeed." %}</p>
-                <a class="cp-bs-link" href="{{ BS_BASE }}/wordpress{{ UTM }}" target="_blank" rel="noopener">{% trans "Learn more" %} <i class="fas fa-arrow-right"></i></a>
-            </div>
+            <article class="cp-bs-svc">
+                <div class="cp-bs-ic"><i class="fas fa-folder-open" aria-hidden="true"></i></div>
+                <h3>{% trans "Upload with File Manager" %}</h3>
+                <p>{% trans "Upload or extract an application archive inside the selected website's document root." %}</p>
+                <a class="cp-bs-link" href="{% url 'listWebsites' %}">{% trans "Open websites" %} <i class="fas fa-arrow-right"></i></a>
+            </article>
 
-            <div class="cp-bs-svc">
-                <div class="cp-bs-ic"><i class="fas fa-gauge-high"></i></div>
-                <h3>{% trans "Website Speed Optimization" %}</h3>
-                <p>{% trans "Make your site load faster — caching, LiteSpeed tuning, image and database optimization, and Core Web Vitals fixes." %}</p>
-                <a class="cp-bs-link" href="{{ BS_BASE }}/speed-optimization{{ UTM }}" target="_blank" rel="noopener">{% trans "Learn more" %} <i class="fas fa-arrow-right"></i></a>
-            </div>
+            <article class="cp-bs-svc">
+                <div class="cp-bs-ic"><i class="fab fa-wordpress" aria-hidden="true"></i></div>
+                <h3>{% trans "Install WordPress" %}</h3>
+                <p>{% trans "Create a WordPress site from the panel and manage its hosting settings." %}</p>
+                <a class="cp-bs-link" href="{% url 'createWordpress' %}">{% trans "Start WordPress setup" %} <i class="fas fa-arrow-right"></i></a>
+            </article>
 
-            <div class="cp-bs-svc">
-                <div class="cp-bs-ic"><i class="fab fa-android"></i></div>
-                <h3>{% trans "Android App Development" %}</h3>
-                <p>{% trans "Native and cross-platform Android apps with secure backends hosted on your CyberPanel infrastructure." %}</p>
-                <a class="cp-bs-link" href="{{ BS_BASE }}/android{{ UTM }}" target="_blank" rel="noopener">{% trans "Learn more" %} <i class="fas fa-arrow-right"></i></a>
-            </div>
+            <article class="cp-bs-svc">
+                <div class="cp-bs-ic"><i class="fas fa-shield-halved" aria-hidden="true"></i></div>
+                <h3>{% trans "Secure your websites" %}</h3>
+                <p>{% trans "Manage certificates and review SSL settings for hosted domains." %}</p>
+                <a class="cp-bs-link" href="{% url 'manageSSL' %}">{% trans "Open SSL management" %} <i class="fas fa-arrow-right"></i></a>
+            </article>
 
-            <div class="cp-bs-svc">
-                <div class="cp-bs-ic"><i class="fab fa-apple"></i></div>
-                <h3>{% trans "iOS App Development" %}</h3>
-                <p>{% trans "iPhone and iPad apps from design to App Store release, integrated with APIs running on your server." %}</p>
-                <a class="cp-bs-link" href="{{ BS_BASE }}/ios{{ UTM }}" target="_blank" rel="noopener">{% trans "Learn more" %} <i class="fas fa-arrow-right"></i></a>
-            </div>
+            <article class="cp-bs-svc">
+                <div class="cp-bs-ic"><i class="fas fa-box-archive" aria-hidden="true"></i></div>
+                <h3>{% trans "Protect site data" %}</h3>
+                <p>{% trans "Create and restore backups using the backup tools available on this server." %}</p>
+                <a class="cp-bs-link" href="{% url 'OneClickBackups' %}">{% trans "Open backups" %} <i class="fas fa-arrow-right"></i></a>
+            </article>
 
-            <div class="cp-bs-svc">
-                <div class="cp-bs-ic"><i class="fas fa-code"></i></div>
-                <h3>{% trans "Custom Software & APIs" %}</h3>
-                <p>{% trans "Bespoke web applications, SaaS platforms, REST APIs and automation — built in the stack of your choice." %}</p>
-                <a class="cp-bs-link" href="{{ BS_BASE }}/custom-software{{ UTM }}" target="_blank" rel="noopener">{% trans "Learn more" %} <i class="fas fa-arrow-right"></i></a>
-            </div>
-
-            <div class="cp-bs-svc">
-                <div class="cp-bs-ic"><i class="fas fa-pen-ruler"></i></div>
-                <h3>{% trans "UI / UX Design" %}</h3>
-                <p>{% trans "Product design, branding and design systems that make your website or app a pleasure to use." %}</p>
-                <a class="cp-bs-link" href="{{ BS_BASE }}/design{{ UTM }}" target="_blank" rel="noopener">{% trans "Learn more" %} <i class="fas fa-arrow-right"></i></a>
-            </div>
-
-            <div class="cp-bs-svc">
-                <div class="cp-bs-ic"><i class="fas fa-server"></i></div>
-                <h3>{% trans "DevOps & Server Management" %}</h3>
-                <p>{% trans "Migrations, performance tuning, hardening and fully-managed maintenance of your CyberPanel servers." %}</p>
-                <a class="cp-bs-link" href="{{ BS_BASE }}/devops{{ UTM }}" target="_blank" rel="noopener">{% trans "Learn more" %} <i class="fas fa-arrow-right"></i></a>
-            </div>
-
-            <div class="cp-bs-svc">
-                <div class="cp-bs-ic"><i class="fas fa-life-ring"></i></div>
-                <h3>{% trans "Maintenance & Support" %}</h3>
-                <p>{% trans "Ongoing updates, security monitoring and on-call support so your sites and apps keep running smoothly." %}</p>
-                <a class="cp-bs-link" href="{{ BS_BASE }}/support{{ UTM }}" target="_blank" rel="noopener">{% trans "Learn more" %} <i class="fas fa-arrow-right"></i></a>
-            </div>
+            <article class="cp-bs-svc">
+                <div class="cp-bs-ic"><i class="fas fa-terminal" aria-hidden="true"></i></div>
+                <h3>{% trans "Manage the server" %}</h3>
+                <p>{% trans "Use the panel terminal and server tools to maintain your hosting environment." %}</p>
+                <a class="cp-bs-link" href="{% url 'panelTerminal' %}">{% trans "Open terminal" %} <i class="fas fa-arrow-right"></i></a>
+            </article>
         </div>
 
-        <!-- How it works -->
-        <div class="cp-bs-steps">
-            <h2>{% trans "How it works" %}</h2>
+        <section class="cp-bs-steps">
+            <h2>{% trans "A simple publishing workflow" %}</h2>
             <div class="cp-bs-steps-grid">
                 <div class="cp-bs-step">
                     <div class="cp-ob-num">1</div>
-                    <h4>{% trans "Tell us your idea" %}</h4>
-                    <p>{% trans "Share your requirements and goals — no commitment." %}</p>
+                    <h4>{% trans "Choose a domain" %}</h4>
+                    <p>{% trans "Create a website or open one that is already hosted on this server." %}</p>
                 </div>
                 <div class="cp-bs-step">
                     <div class="cp-ob-num">2</div>
-                    <h4>{% trans "Get a quote & plan" %}</h4>
-                    <p>{% trans "We scope the work and send a fixed quote and timeline." %}</p>
+                    <h4>{% trans "Publish your files" %}</h4>
+                    <p>{% trans "Use GitHub deployment or File Manager from the website workspace." %}</p>
                 </div>
                 <div class="cp-bs-step">
                     <div class="cp-ob-num">3</div>
-                    <h4>{% trans "We build it" %}</h4>
-                    <p>{% trans "Our team designs, develops and tests your product." %}</p>
-                </div>
-                <div class="cp-bs-step">
-                    <div class="cp-ob-num">4</div>
-                    <h4>{% trans "Deploy & support" %}</h4>
-                    <p>{% trans "We ship it to your server and keep it running." %}</p>
+                    <h4>{% trans "Finish setup" %}</h4>
+                    <p>{% trans "Configure DNS, issue SSL, and schedule backups for the site." %}</p>
                 </div>
             </div>
-        </div>
-
-        <!-- CTA -->
-        <div class="cp-bs-cta">
-            <h2>{% trans "Have a project in mind?" %}</h2>
-            <p>{% trans "Get a free, no-obligation consultation with the CyberPanel development team." %}</p>
-            <a class="cp-build-btn" href="{{ BS_BASE }}{{ UTM }}" target="_blank" rel="noopener">
-                <i class="fas fa-comments" aria-hidden="true"></i> {% trans "Start your project" %}
-            </a>
-        </div>
-
+        </section>
     </div>
 </div>
-{% endwith %}
 {% endblock %}

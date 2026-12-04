@@ -1,8 +1,8 @@
-# Firewall Blocking Feature for CyberPanel
+# Firewall Blocking Feature for TajilPanel
 
 ## Overview
 
-This feature adds a convenient "Block IP" button directly in the CyberPanel dashboard's SSH Security Analysis section, allowing administrators to quickly block malicious IP addresses without needing to access SSH or manually run firewall commands.
+This feature adds a convenient "Block IP" button directly in TajilPanel's SSH Security Analysis section, allowing administrators to quickly block malicious IP addresses without needing to access SSH or manually run firewall commands.
 
 ## Features
 
@@ -10,7 +10,7 @@ This feature adds a convenient "Block IP" button directly in the CyberPanel dash
 - **Firewalld Integration**: Works with firewalld (the standard Linux firewall)
 - **Visual Feedback**: Loading states, success notifications, and blocked status indicators
 - **Security Integration**: Automatically appears on "Brute Force Attack Detected" alerts
-- **Admin-Only Access**: Restricted to administrators; included in this community fork
+- **Admin-Only Access**: Restricted to administrators
 
 ## Implementation Details
 
@@ -50,11 +50,11 @@ This feature adds a convenient "Block IP" button directly in the CyberPanel dash
 ## Usage
 
 ### Prerequisites
-1. CyberPanel with admin privileges
+1. TajilPanel with administrator privileges
 2. Active firewalld service
 
 ### How to Use
-1. Navigate to **Dashboard** in CyberPanel
+1. Navigate to **Dashboard** in TajilPanel
 2. Click on **SSH Logs** tab in the Activity Board
 3. Click **Refresh Analysis** to scan for security threats
 4. Look for **"Brute Force Attack Detected"** alerts
@@ -152,7 +152,7 @@ Potential improvements for future versions:
 ### Common Issues
 
 1. **"Premium feature required" error**
-   - Confirm the community-free branch is installed and updated
+   - Confirm the TajilPanel release is installed and updated
    - Verify admin privileges
 
 2. **"Failed to block IP address" error**
@@ -167,18 +167,18 @@ Potential improvements for future versions:
 
 ### Debug Information
 
-Check CyberPanel logs for detailed error information:
+Check the panel logs for detailed error information:
 - `/usr/local/CyberCP/logs/cyberpanel.log`
 - Firewalld logs: `journalctl -u firewalld`
 
 ## Support
 
 For issues or questions regarding this feature:
-1. Check CyberPanel documentation
+1. Check the TajilPanel project documentation
 2. Review firewall configuration
 3. Check system logs for detailed error messages
-4. Contact CyberPanel support if needed
+4. Contact the TajilPanel maintainer if support is available
 
 ---
 
-**Note**: This feature enhances CyberPanel's security capabilities by providing a streamlined way to block malicious IP addresses directly from the web interface, improving the overall user experience for server administrators.
+**Note**: This feature adds a streamlined way to block malicious IP addresses directly from the TajilPanel web interface.

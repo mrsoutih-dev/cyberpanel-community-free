@@ -1,6 +1,6 @@
 {% extends "baseTemplate/index.html" %}
 {% load i18n %}
-{% block title %}{% trans "Installed Plugins - CyberPanel" %}{% endblock %}
+{% block title %}{% trans "Installed Plugins - TajilPanel" %}{% endblock %}
 
 {% block header_scripts %}
 <style>
@@ -38,7 +38,7 @@
     .page-header .icon {
         width: 48px;
         height: 48px;
-        background: #5856d6;
+        background: var(--accent-color, #e66d3d);
         border-radius: 12px;
         display: flex;
         align-items: center;
@@ -78,7 +78,7 @@
         content: '';
         width: 4px;
         height: 24px;
-        background: #5856d6;
+        background: var(--accent-color, #e66d3d);
         border-radius: 2px;
     }
     
@@ -102,7 +102,7 @@
     .plugin-card:hover {
         transform: translateY(-5px);
         box-shadow: var(--shadow-lg, 0 8px 24px rgba(0,0,0,0.1));
-        border-color: #5856d6;
+        border-color: var(--accent-color, #e66d3d);
     }
     
     .plugin-card::before {
@@ -112,7 +112,7 @@
         left: 0;
         right: 0;
         height: 4px;
-        background: linear-gradient(90deg, #5856d6, #4a90e2);
+        background: linear-gradient(90deg, var(--accent-color, #e66d3d), #f1a374);
         transform: translateX(-100%);
         transition: transform 0.3s ease;
     }
@@ -138,7 +138,7 @@
         justify-content: center;
         flex-shrink: 0;
         font-size: 24px;
-        color: #5856d6;
+        color: var(--accent-color, #e66d3d);
     }
     
     .plugin-info {
@@ -156,7 +156,7 @@
         display: inline-block;
         padding: 4px 12px;
         background: var(--purple-light, #e8e6ff);
-        color: #5856d6;
+        color: var(--accent-color, #e66d3d);
         border-radius: 6px;
         font-size: 12px;
         font-weight: 600;
@@ -284,15 +284,15 @@
     }
     
     .view-btn.active {
-        background: #5856d6;
+        background: var(--accent-color, #e66d3d);
         color: white;
-        border-color: #5856d6;
+        border-color: var(--accent-color, #e66d3d);
     }
     
     .view-btn:hover:not(.active) {
         background: var(--bg-hover, #f8f9ff);
-        color: #5856d6;
-        border-color: #5856d6;
+        color: var(--accent-color, #e66d3d);
+        border-color: var(--accent-color, #e66d3d);
     }
     
     /* Alert Messages */
@@ -366,7 +366,7 @@
                 </div>
                 {% trans "Installed Plugins" %}
             </h1>
-            <p>{% trans "List of installed plugins on your CyberPanel" %}</p>
+            <p>{% trans "List of installed plugins on your TajilPanel" %}</p>
         </div>
 
         <!-- Plugins Section -->
@@ -466,7 +466,7 @@
                     <i class="fas fa-plug"></i>
                 </div>
                 <h3 class="empty-title">{% trans "No Plugins Installed" %}</h3>
-                <p class="empty-description">{% trans "You haven't installed any plugins yet. Plugins extend CyberPanel's functionality with additional features." %}</p>
+                <p class="empty-description">{% trans "You haven't installed any plugins yet. Plugins extend TajilPanel's functionality with additional features." %}</p>
             </div>
             {% endif %}
             

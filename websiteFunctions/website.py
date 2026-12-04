@@ -61,7 +61,11 @@ import validators
 from django.http import JsonResponse
 import ipaddress
 import requests
-from plogical.wordpressInstallerUtilities import select_wordpress_version
+from plogical.wordpressInstallerUtilities import (
+    create_wordpress_status_file,
+    parse_wordpress_status,
+    select_wordpress_version,
+)
 from websiteFunctions.wordpressEntitlements import wordpress_entitlement_required
 from websiteFunctions.apacheEntitlements import (
     apache_manager_available, apache_entitlement_required,
@@ -2227,6 +2231,8 @@ Require valid-user
 
     @wordpress_entitlement_required()
     def submitWorpressCreation(self, userID=None, data=None):
+        statusPath = None
+        workerStarted = False
         try:
             entitlement_error = apache_backend_entitlement_error(data)
             if entitlement_error is not None:
@@ -2261,10 +2267,12 @@ Require valid-user
                     extraArgs['home'] = '1'
             except:
                 pass
-            extraArgs['tempStatusPath'] = "/home/cyberpanel/" + str(randint(1000, 9999))
+            statusPath = create_wordpress_status_file()
+            extraArgs['tempStatusPath'] = statusPath
 
             background = ApplicationInstaller('wordpressInstallNew', extraArgs)
             background.start()
+            workerStarted = True
 
             time.sleep(2)
 
@@ -2275,6 +2283,11 @@ Require valid-user
 
 
         except BaseException as msg:
+            if statusPath and not workerStarted:
+                try:
+                    os.unlink(statusPath)
+                except OSError:
+                    pass
             data_ret = {'status': 0, 'installStatus': 0, 'error_message': str(msg)}
             json_data = json.dumps(data_ret)
             return HttpResponse(json_data)
@@ -3657,6 +3670,9 @@ context /cyberpanel_suspension_page.html {
             Data['databasesTotal'] = website.package.dataBases
 
             Data['domain'] = self.domain
+            Data['wordpressSites'] = WPSites.objects.filter(
+                owner=website
+            ).order_by('id')
 
             DiskUsage, DiskUsagePercentage, bwInMB, bwUsage = virtualHostUtilities.FindStats(website)
 
@@ -4794,6 +4810,8 @@ context /cyberpanel_suspension_page.html {
 
     @wordpress_entitlement_required()
     def installWordpress(self, userID=None, data=None):
+        statusPath = None
+        workerStarted = False
         try:
 
             currentACL = ACLManager.loadedACL(userID)
@@ -4816,7 +4834,8 @@ context /cyberpanel_suspension_page.html {
             extraArgs['adminUser'] = data['adminUser']
             extraArgs['adminPassword'] = data['passwordByPass']
             extraArgs['adminEmail'] = data['adminEmail']
-            extraArgs['tempStatusPath'] = "/home/cyberpanel/" + str(randint(1000, 9999))
+            statusPath = create_wordpress_status_file()
+            extraArgs['tempStatusPath'] = statusPath
 
             try:
                 version_response = requests.get(
@@ -4841,6 +4860,7 @@ context /cyberpanel_suspension_page.html {
 
             background = ApplicationInstaller('wordpress', extraArgs)
             background.start()
+            workerStarted = True
 
             time.sleep(2)
 
@@ -4850,6 +4870,11 @@ context /cyberpanel_suspension_page.html {
             return HttpResponse(json_data)
 
         except BaseException as msg:
+            if statusPath and not workerStarted:
+                try:
+                    os.unlink(statusPath)
+                except OSError:
+                    pass
             data_ret = {'status': 0, 'installStatus': 0, 'error_message': str(msg)}
             json_data = json.dumps(data_ret)
             return HttpResponse(json_data)
@@ -4866,20 +4891,65 @@ context /cyberpanel_suspension_page.html {
                 json_data = json.dumps(data_ret)
                 return HttpResponse(json_data)
 
-            statusData = ProcessUtilities.outputExecutioner("cat " + statusFile).splitlines()
+            try:
+                with open(statusFile, 'r', encoding='utf-8', errors='replace') as statusHandle:
+                    statusText = statusHandle.read()
+            except OSError:
+                data_ret = {
+                    'abort': 1,
+                    'installStatus': 0,
+                    'installationProgress': '0',
+                    'currentStatus': 'Installation status is unavailable.',
+                    'error_message': 'The installation status file could not be read.',
+                }
+                return HttpResponse(json.dumps(data_ret))
+
+            wordpressStatus = parse_wordpress_status(statusText)
+            if wordpressStatus is not None:
+                terminal = wordpressStatus['state'] != 'running'
+                data_ret = {
+                    'abort': 1 if terminal else 0,
+                    'installStatus': 1 if wordpressStatus['state'] == 'success' else 0,
+                    'installationProgress': str(wordpressStatus['progress']),
+                    'currentStatus': wordpressStatus['message'],
+                    'site_url': wordpressStatus['site_url'],
+                    'admin_url': wordpressStatus['admin_url'],
+                }
+                if wordpressStatus['state'] == 'failed':
+                    data_ret['error_message'] = (
+                        wordpressStatus['error'] or wordpressStatus['message']
+                    )
+                if terminal:
+                    try:
+                        os.unlink(statusFile)
+                    except OSError:
+                        pass
+                return HttpResponse(json.dumps(data_ret))
+
+            statusData = statusText.splitlines()
+            if not statusData:
+                data_ret = {
+                    'abort': 0,
+                    'installStatus': 0,
+                    'installationProgress': '0',
+                    'currentStatus': 'Preparing installation status.',
+                }
+                return HttpResponse(json.dumps(data_ret))
 
             lastLine = statusData[-1]
 
             if lastLine.find('[200]') > -1:
-                command = 'rm -f ' + statusFile
-                subprocess.call(shlex.split(command))
+                try:
+                    os.unlink(statusFile)
+                except OSError:
+                    pass
                 data_ret = {'abort': 1, 'installStatus': 1, 'installationProgress': "100",
                             'currentStatus': 'Successfully Installed.'}
                 json_data = json.dumps(data_ret)
                 return HttpResponse(json_data)
             elif lastLine.find('[404]') > -1:
                 data_ret = {'abort': 1, 'installStatus': 0, 'installationProgress': "0",
-                            'error_message': ProcessUtilities.outputExecutioner("cat " + statusFile).splitlines()}
+                            'error_message': statusData}
                 json_data = json.dumps(data_ret)
                 return HttpResponse(json_data)
             else:
