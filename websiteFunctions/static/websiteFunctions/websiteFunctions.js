@@ -121,25 +121,20 @@ app.controller('WPAddNewPlugin', function ($scope, $http, $timeout, $window, $co
         }
 
         function cantLoadInitialDatas(response) {
-            var responseData = response && typeof response.data !== 'undefined'
+            var payload = response && typeof response.data !== 'undefined'
                 ? response.data : response;
-            $scope.webSiteCreationLoading = true;
-            $scope.installationDetailsForm = true;
-            $scope.installationProgress = false;
-            $scope.errorMessageBox = false;
-            $scope.success = true;
-            $scope.couldNotConnect = true;
-            $scope.goBackDisable = false;
-            $scope.currentStatus = 'WordPress deployment request failed.';
-            $scope.errorMessage = formatWordPressError(
-                responseData,
-                'Could not submit the WordPress deployment request.'
-            );
-            new PNotify({
-                title: 'Deployment failed',
-                text: $scope.errorMessage,
-                type: 'error'
-            });
+            var message = response && response.statusText
+                ? response.statusText : 'The request failed.';
+            if (payload && typeof payload === 'object') {
+                message = payload.error_message || payload.errorMessage || payload.detail ||
+                    payload.message || payload.error || message;
+                if (typeof message === 'object') {
+                    try { message = JSON.stringify(message); } catch (error) { message = 'The request failed.'; }
+                }
+            } else if (payload) {
+                message = payload;
+            }
+            alert('Error... ' + String(message).substring(0, 2000));
         }
     }
 
@@ -484,9 +479,25 @@ app.controller('createWordpress', function ($scope, $http, $timeout, $compile, $
         }
 
         function cantLoadInitialDatas(response) {
-
-            alert("Error..." + response)
-
+            var responseData = response && typeof response.data !== 'undefined'
+                ? response.data : response;
+            $scope.webSiteCreationLoading = true;
+            $scope.installationDetailsForm = true;
+            $scope.installationProgress = false;
+            $scope.errorMessageBox = false;
+            $scope.success = true;
+            $scope.couldNotConnect = true;
+            $scope.goBackDisable = false;
+            $scope.currentStatus = 'WordPress deployment request failed.';
+            $scope.errorMessage = formatWordPressError(
+                responseData,
+                'Could not submit the WordPress deployment request.'
+            );
+            new PNotify({
+                title: 'Deployment failed',
+                text: $scope.errorMessage,
+                type: 'error'
+            });
         }
 
     };
