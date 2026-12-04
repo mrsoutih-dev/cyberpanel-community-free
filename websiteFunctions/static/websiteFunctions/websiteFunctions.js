@@ -121,9 +121,25 @@ app.controller('WPAddNewPlugin', function ($scope, $http, $timeout, $window, $co
         }
 
         function cantLoadInitialDatas(response) {
-
-            alert("Error..." + response)
-
+            var responseData = response && typeof response.data !== 'undefined'
+                ? response.data : response;
+            $scope.webSiteCreationLoading = true;
+            $scope.installationDetailsForm = true;
+            $scope.installationProgress = false;
+            $scope.errorMessageBox = false;
+            $scope.success = true;
+            $scope.couldNotConnect = true;
+            $scope.goBackDisable = false;
+            $scope.currentStatus = 'WordPress deployment request failed.';
+            $scope.errorMessage = formatWordPressError(
+                responseData,
+                'Could not submit the WordPress deployment request.'
+            );
+            new PNotify({
+                title: 'Deployment failed',
+                text: $scope.errorMessage,
+                type: 'error'
+            });
         }
     }
 
@@ -312,8 +328,48 @@ app.controller('createWordpress', function ($scope, $http, $timeout, $compile, $
     $scope.pluginupdates = 'Enabled';
     $scope.themeupdates = 'Enabled';
     $scope.pluginbucket = '-1';
+    $scope.wordpressServerMode = 'litespeed';
 
     var statusFile;
+
+    function formatWordPressError(value, fallback) {
+        fallback = fallback || 'WordPress deployment failed.';
+        if (value === null || typeof value === 'undefined' || value === '') {
+            return fallback;
+        }
+        if (Array.isArray(value)) {
+            var messages = value.map(function (item) {
+                return formatWordPressError(item, '');
+            }).filter(function (item) {
+                return item !== '';
+            });
+            return messages.join('\\n') || fallback;
+        }
+        if (typeof value === 'object') {
+            var keys = ['error_message', 'errorMessage', 'message', 'detail', 'error',
+                'currentStatus', 'statusText', 'responseText'];
+            for (var index = 0; index < keys.length; index++) {
+                var candidate = value[keys[index]];
+                if (candidate !== null && typeof candidate !== 'undefined' &&
+                    candidate !== '' && candidate !== value) {
+                    return formatWordPressError(candidate, fallback);
+                }
+            }
+            if (typeof value.data !== 'undefined' && value.data !== value) {
+                return formatWordPressError(value.data, fallback);
+            }
+            try {
+                var serialized = JSON.stringify(value);
+                if (serialized && serialized !== '{}') {
+                    return serialized.substring(0, 2000);
+                }
+            } catch (error) {
+                // Use the fallback if the server returned an unserializable object.
+            }
+            return fallback;
+        }
+        return String(value).substring(0, 2000);
+    }
 
     $scope.createWordPresssite = function () {
 
@@ -340,13 +396,9 @@ app.controller('createWordpress', function ($scope, $http, $timeout, $compile, $
 
         $scope.currentStatus = "Starting creation..";
 
-        var apacheBackend = 0;
-
-        if ($scope.apacheBackend === true) {
-            apacheBackend = 1;
-        } else {
-            apacheBackend = 0
-        }
+        var wordpressServerMode = $scope.wordpressServerMode === 'apache' ? 'apache' : 'litespeed';
+        var apacheBackend = wordpressServerMode === 'apache' ? 1 : 0;
+        var liteSpeedCache = wordpressServerMode === 'litespeed' ? 1 : 0;
 
         var package = $scope.packageForWebsite;
         var websiteOwner = $scope.websiteOwner;
@@ -394,7 +446,8 @@ app.controller('createWordpress', function ($scope, $http, $timeout, $compile, $
             package: package,
             home: home,
             path: path,
-            apacheBackend: apacheBackend
+            apacheBackend: apacheBackend,
+            liteSpeedCache: liteSpeedCache
         }
 
         var config = {
@@ -415,9 +468,15 @@ app.controller('createWordpress', function ($scope, $http, $timeout, $compile, $
 
             } else {
                 $scope.goBackDisable = false;
+                $scope.errorMessage = formatWordPressError(
+                    response.data && (response.data.error_message || response.data.errorMessage || response.data.detail)
+                        ? (response.data.error_message || response.data.errorMessage || response.data.detail)
+                        : response.data,
+                    'The server could not start the WordPress deployment.'
+                );
                 new PNotify({
                     title: 'Operation Failed!',
-                    text: response.data.error_message,
+                    text: $scope.errorMessage,
                     type: 'error'
                 });
             }
@@ -492,10 +551,14 @@ app.controller('createWordpress', function ($scope, $http, $timeout, $compile, $
                     $scope.couldNotConnect = true;
                     $scope.goBackDisable = false;
 
-                    $scope.currentStatus = response.data.currentStatus || 'WordPress deployment failed.';
-                    $scope.errorMessage = Array.isArray(response.data.error_message)
-                        ? response.data.error_message.join('\n')
-                        : (response.data.error_message || $scope.currentStatus);
+                    $scope.currentStatus = formatWordPressError(
+                        response.data.currentStatus,
+                        'WordPress deployment failed.'
+                    );
+                    $scope.errorMessage = formatWordPressError(
+                        response.data.error_message,
+                        $scope.currentStatus
+                    );
 
                     $scope.installPercentage = response.data.installationProgress || "0";
                     $("#installProgress").css("width", $scope.installPercentage + "%");
@@ -507,22 +570,35 @@ app.controller('createWordpress', function ($scope, $http, $timeout, $compile, $
                 $scope.webSiteCreationLoading = false;
                 $("#installProgress").css("width", response.data.installationProgress + "%");
                 $scope.installPercentage = response.data.installationProgress;
-                $scope.currentStatus = response.data.currentStatus;
+                $scope.currentStatus = formatWordPressError(
+                    response.data.currentStatus,
+                    'Deploying WordPress...'
+                );
                 $timeout(getCreationStatus, 1000);
             }
 
         }
 
         function cantLoadInitialDatas(response) {
-
+            var responseData = response && typeof response.data !== 'undefined'
+                ? response.data : response;
             $scope.webSiteCreationLoading = true;
             $scope.installationDetailsForm = true;
             $scope.installationProgress = false;
-            $scope.errorMessageBox = true;
+            $scope.errorMessageBox = false;
             $scope.success = true;
-            $scope.couldNotConnect = false;
+            $scope.couldNotConnect = true;
             $scope.goBackDisable = false;
-
+            $scope.currentStatus = 'Could not retrieve WordPress deployment status.';
+            $scope.errorMessage = formatWordPressError(
+                responseData,
+                'The server did not return a readable deployment status.'
+            );
+            new PNotify({
+                title: 'Connection failed',
+                text: $scope.errorMessage,
+                type: 'error'
+            });
         }
 
 
